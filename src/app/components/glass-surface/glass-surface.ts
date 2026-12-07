@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, input} from '@angular/core';
+import {ChangeDetectionStrategy, Component} from '@angular/core';
 import {LiquidGlassCardComponent} from 'angular-liquid-glass';
 
 @Component({
@@ -11,10 +11,10 @@ import {LiquidGlassCardComponent} from 'angular-liquid-glass';
             width="100%"
             height="100%"
             borderRadius="var(--liquid-surface-radius, 28px)"
-            [blur]="blur()"
+            blur="0px"
             saturation="140%"
-            [scale]="scale()"
-            background="var(--glass-tint)"
+            [scale]="120"
+            background="transparent"
         />
     `,
     styles: `
@@ -25,7 +25,6 @@ import {LiquidGlassCardComponent} from 'angular-liquid-glass';
             display: block;
             pointer-events: none;
             border-radius: inherit;
-            --glass-tint: var(--liquid-surface-tint, linear-gradient(145deg, rgba(255, 255, 255, .77), rgba(215, 237, 255, .50)));
         }
 
         angular-liquid-glass-card {
@@ -34,15 +33,6 @@ import {LiquidGlassCardComponent} from 'angular-liquid-glass';
             height: 100%;
             border-radius: inherit;
         }
-
-        @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-            :host {
-                --glass-tint: linear-gradient(145deg, #eef7ff, #dcecfb);
-            }
-        }
     `,
 })
-export class GlassSurface {
-    readonly blur = input('12px');
-    readonly scale = input(22);
-}
+export class GlassSurface {}

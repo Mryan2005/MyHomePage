@@ -19,14 +19,3 @@
     padding: 0;              /* 去除默认内边距 */
     box-sizing: border-box;  /* 确保 padding 和 border 不影响布局 */
 }
-
-.main::before {
-    content: "";
-    position: fixed;
-    inset: 40px 0 0;
-    pointer-events: none;
-    z-index: -1;
-    background:
-        linear-gradient(135deg, rgba(255, 255, 255, .10), transparent 40%),
-        radial-gradient(circle at 52% 40%, transparent 25%, rgba(20, 42, 78, .10) 100%);
-}

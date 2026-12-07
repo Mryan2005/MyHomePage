@@ -1,6 +1,6 @@
 <header id="topbar">
     <div class="bar-surface">
-        <app-glass-surface blur="8px" [scale]="18" />
+        <app-glass-surface />
     </div>
     <nav class="bar-content" aria-label="Main navigation">
         <button type="button" class="barItemBox" id="barTitleBox"
@@ -99,7 +99,7 @@
     </nav>
     @if (showHelpMenu) {
         <div class="help-dropdown" (click)="$event.stopPropagation()">
-            <app-glass-surface blur="14px" [scale]="18" />
+            <app-glass-surface />
             @for (item of helpMenuItems; track item.label) {
                 <button type="button" class="help-menu-item" (click)="item.action()">
                     {{ item.label }}

@@ -31,9 +31,7 @@ body {
     overflow: hidden;
     color: var(--liquid-ink);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif;
-    background-color: #b9dfff;
-    background-position: center;
-    background-attachment: fixed;
+    background: #b9dfff var(--site-wallpaper, none) center / cover no-repeat fixed;
 }
 
 body::before,
@@ -75,12 +73,6 @@ a {
 ::selection {
     color: white;
     background: rgba(10, 132, 255, .72);
-}
-
-/* Let the library's SVG displacement filter sample the same wallpaper as the page. */
-main.main > * app-glass-surface .glass-filter,
-.bar-surface app-glass-surface .glass-filter {
-    background: var(--site-wallpaper, none) center / cover no-repeat fixed;
 }
 
 @media (prefers-reduced-motion: reduce) {

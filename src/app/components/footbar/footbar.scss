@@ -15,13 +15,13 @@
 
 :host {
     bottom: 18px;
-    --liquid-surface-tint: rgba(241, 249, 255, .76);
     min-height: 44px;
     height: auto;
     padding: 9px 16px;
     max-width: calc(100% - 16px);
     gap: 10px;
-    color: var(--liquid-ink);
+    color: white;
+    text-shadow: 0 1px 3px rgba(4, 18, 38, .9);
     font-size: 12px;
     border: 1px solid var(--liquid-stroke);
     --liquid-surface-radius: 18px;
@@ -31,11 +31,11 @@
 
 a {
     text-decoration: none;
-    opacity: .78;
+    opacity: .96;
     transition: opacity .2s ease, color .2s ease;
 }
 
-a:hover { color: var(--liquid-blue); opacity: 1; }
+a:hover { color: #d5eaff; opacity: 1; }
 
 img { flex-shrink: 0; filter: drop-shadow(0 2px 5px rgba(15, 42, 76, .16)); }
 

@@ -25,26 +25,8 @@
             document.documentElement.style.setProperty('--site-wallpaper', `url('${randomImage}')`);
         });
     </script>
-    <style>
-        body {
-            background: #b9dfff;
-        }
-
-        #site-background {
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-            pointer-events: none;
-            background-image: var(--site-wallpaper);
-            background-position: center center;
-            background-repeat: no-repeat;
-            background-size: cover;
-            transition: background-image 0.5s ease-in-out;
-        }
-    </style>
 </head>
 <body>
-    <div id="site-background" aria-hidden="true"></div>
     <app-root></app-root>
 </body>
 </html>
