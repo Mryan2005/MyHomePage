@@ -1,3 +1,4 @@
+import {GlassSurface} from '../glass-surface/glass-surface';
 import { Component, OnInit, OnDestroy, ChangeDetectorRef, HostListener } from '@angular/core';
 import { fileslist } from 'src/app/data/files';
 import { FileEntry, FileTree } from 'src/app/interfaces/File';
@@ -6,7 +7,7 @@ import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-sub-files-list-window',
-  imports: [],
+  imports: [GlassSurface],
   templateUrl: './sub-files-list-window.html',
   styleUrl: './sub-files-list-window.scss',
 })

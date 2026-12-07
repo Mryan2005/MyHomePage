@@ -1,6 +1,6 @@
-import {AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ChangeDetectorRef, NgZone, HostListener, Inject, PLATFORM_ID, ViewChild} from '@angular/core';
-import {isPlatformBrowser} from '@angular/common';
-import html2canvas from 'html2canvas';
+import {GlassSurface} from '../glass-surface/glass-surface';
+import {Component, ElementRef, EventEmitter, Input, OnInit, Output, ChangeDetectorRef, NgZone, HostListener, ViewChild, DestroyRef, inject} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {WebsitePramasService} from '../../services/Website-pramas';
 import {Router, NavigationEnd} from '@angular/router';
 import {filter} from 'rxjs/operators';
@@ -14,13 +14,13 @@ interface HelpMenuItem {
 
 @Component({
     selector: 'app-topbar',
-    imports: [RoadmapComponent, WanderlistComponent],
+    imports: [RoadmapComponent, WanderlistComponent, GlassSurface],
     standalone: true,
     templateUrl: './topbar.component.html',
     styleUrl: './topbar.component.scss'
 })
 
-export class TopbarComponent implements OnInit, AfterViewInit, OnDestroy {
+export class TopbarComponent implements OnInit {
     @Input() currentTime: string = '';
     @Input() barTitle: string = 'Desktop';
     @Output() clickBarButton = new EventEmitter<string>();
@@ -36,15 +36,13 @@ export class TopbarComponent implements OnInit, AfterViewInit, OnDestroy {
     helpMenuItems: HelpMenuItem[] = [];
     @ViewChild('roadmapDialog') private roadmapDialog?: ElementRef<HTMLDialogElement>;
     @ViewChild(WanderlistComponent) private wanderlist?: WanderlistComponent;
-    private backgroundReadyHandler = () => this.refreshLiquidSnapshot();
-    private liquidBoundsHandler = () => this.syncCssLensBounds();
+    private readonly destroyRef = inject(DestroyRef);
 
     constructor(
         public websitePramas: WebsitePramasService,
         private router: Router,
         private cdr: ChangeDetectorRef,
-        private zone: NgZone,
-        @Inject(PLATFORM_ID) private platformId: Object
+        private zone: NgZone
     ) {
     }
 
@@ -219,75 +217,12 @@ export class TopbarComponent implements OnInit, AfterViewInit, OnDestroy {
 
     ngOnInit(): void {
         this.router.events
-            .pipe(filter(e => e instanceof NavigationEnd))
+            .pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed(this.destroyRef))
             .subscribe((e) => {
                 this.updatePageFlags((e as NavigationEnd).urlAfterRedirects);
             });
 
         this.updatePageFlags(this.router.url);
+        this.updateHelpMenu();
     }
-
-    ngAfterViewInit(): void {
-        if (!isPlatformBrowser(this.platformId)) return;
-
-        (window as any).html2canvas = html2canvas;
-        window.addEventListener('site-background-ready', this.backgroundReadyHandler);
-        window.addEventListener('resize', this.liquidBoundsHandler, {passive: true});
-        window.visualViewport?.addEventListener('resize', this.liquidBoundsHandler, {passive: true});
-        this.syncCssLensBounds();
-
-        requestAnimationFrame(() => {
-            const liquidGL = (window as any).liquidGL;
-            if (typeof liquidGL !== 'function') {
-                console.warn('liquidGL is unavailable; topbar uses the CSS fallback.');
-                return;
-            }
-
-            liquidGL({
-                target: '#liquid-topbar',
-                snapshot: '#site-background',
-                resolution: Math.min(window.devicePixelRatio || 1, 1.5),
-                refraction: 0.04,
-                bevelDepth: 0.14,
-                bevelWidth: 0.28,
-                frost: 0,
-                shadow: false,
-                specular: true,
-                reveal: 'none',
-                tilt: false,
-                magnify: 1.035
-            });
-
-            window.setTimeout(() => this.refreshLiquidSnapshot(), 180);
-        });
-    }
-
-    ngOnDestroy(): void {
-        if (isPlatformBrowser(this.platformId)) {
-            window.removeEventListener('site-background-ready', this.backgroundReadyHandler);
-            window.removeEventListener('resize', this.liquidBoundsHandler);
-            window.visualViewport?.removeEventListener('resize', this.liquidBoundsHandler);
-        }
-    }
-
-    private syncCssLensBounds(): void {
-        if (!isPlatformBrowser(this.platformId)) return;
-        const topbar = document.querySelector<HTMLElement>('#liquid-topbar');
-        if (!topbar) return;
-
-        const rect = topbar.getBoundingClientRect();
-        const root = document.documentElement.style;
-        root.setProperty('--liquid-topbar-top', `${Math.max(0, rect.top)}px`);
-        root.setProperty('--liquid-topbar-right', `${Math.max(0, window.innerWidth - rect.right)}px`);
-        root.setProperty('--liquid-topbar-bottom', `${Math.max(0, window.innerHeight - rect.bottom)}px`);
-        root.setProperty('--liquid-topbar-left', `${Math.max(0, rect.left)}px`);
-    }
-
-    private refreshLiquidSnapshot(): void {
-        if (!isPlatformBrowser(this.platformId)) return;
-        window.setTimeout(() => {
-            (window as any).__liquidGLRenderer__?.captureSnapshot?.();
-        }, 60);
-    }
-
 }

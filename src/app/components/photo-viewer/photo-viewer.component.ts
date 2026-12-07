@@ -7,10 +7,12 @@ import {
   OnInit,
   Output
 } from '@angular/core';
+import { GlassSurface } from '../glass-surface/glass-surface';
 
 @Component({
   selector: 'app-photo-preview',
   standalone: true,
+  imports: [GlassSurface],
   templateUrl: './photo-viewer.component.html',
   styleUrls: ['./photo-viewer.component.scss']
 })
@@ -41,6 +43,8 @@ export class PhotoPreviewComponent implements OnInit, OnDestroy {
   closed = new EventEmitter<void>();
 
   private audio?: HTMLAudioElement;
+  private fadeTimer?: number;
+  private closing = false;
 
   ngOnInit(): void {
 
@@ -51,9 +55,13 @@ export class PhotoPreviewComponent implements OnInit, OnDestroy {
     this.audio = new Audio(this.musicUrl);
     this.audio.loop = this.loop;
 
-    this.audio.play()
+    const audio = this.audio;
+    audio.volume = 0;
+    audio.play()
       .then(() => {
-        this.fadeIn(this.audio!);
+        if (this.audio === audio && !this.closing) {
+          this.fadeIn(audio);
+        }
       })
       .catch(err => {
         console.warn('音乐播放失败:', err);
@@ -61,6 +69,9 @@ export class PhotoPreviewComponent implements OnInit, OnDestroy {
   }
 
   close(): void {
+    if (this.closing) return;
+    this.closing = true;
+    window.clearInterval(this.fadeTimer);
 
     if (this.audio) {
 
@@ -91,14 +102,12 @@ export class PhotoPreviewComponent implements OnInit, OnDestroy {
    */
   private fadeIn(audio: HTMLAudioElement): void {
 
-    audio.volume = 0;
-
-    const timer = setInterval(() => {
+    this.fadeTimer = window.setInterval(() => {
 
       if (audio.volume >= this.volume) {
 
         audio.volume = this.volume;
-        clearInterval(timer);
+        window.clearInterval(this.fadeTimer);
 
         return;
       }
@@ -119,13 +128,13 @@ export class PhotoPreviewComponent implements OnInit, OnDestroy {
     callback?: () => void
   ): void {
 
-    const timer = setInterval(() => {
+    this.fadeTimer = window.setInterval(() => {
 
       if (audio.volume <= 0.05) {
 
         audio.volume = 0;
 
-        clearInterval(timer);
+        window.clearInterval(this.fadeTimer);
 
         callback?.();
 
@@ -141,6 +150,7 @@ export class PhotoPreviewComponent implements OnInit, OnDestroy {
    * 停止音乐
    */
   private stopMusic(): void {
+    window.clearInterval(this.fadeTimer);
 
     if (!this.audio) {
       return;

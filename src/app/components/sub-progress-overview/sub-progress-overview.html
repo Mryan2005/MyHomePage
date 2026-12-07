@@ -1,5 +1,6 @@
 <div class="overlay-bg" [class.active]="show" (click)="onOverlayClick($event)">
     <div class="progress-panel" [class.active]="show">
+        <app-glass-surface />
         <div class="panel-header">
             <h2>Life Progress</h2>
             <button class="close-btn" (click)="close()">
@@ -34,7 +35,7 @@
                 @for (seg of segments; track seg.key) {
                     <div class="legend-item">
                         <span class="legend-dot" [style.background-color]="seg.color"></span>
-                        <span class="legend-label" [style.color]="seg.key === 'done' ? '' : '#FEDFE1'" [style.font-weight]="seg.key === 'done' ? '' : '600'">{{ seg.label }}</span>
+                        <span class="legend-label" [style.font-weight]="seg.key === 'done' ? '' : '600'">{{ seg.label }}</span>
                         <span class="legend-pct">{{ seg.pctText }}</span>
                     </div>
                 }

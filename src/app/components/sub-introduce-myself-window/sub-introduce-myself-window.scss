@@ -15,6 +15,7 @@
 }
 
 .profile-layout {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(250px, .78fr) minmax(0, 1.55fr);
     width: min(1180px, 100%);
@@ -23,45 +24,10 @@
     min-height: 0;
     overflow: hidden;
     border: 1px solid var(--liquid-stroke);
+    --liquid-surface-radius: 30px;
     border-radius: 30px;
-    background: rgba(255, 255, 255, .035);
     box-shadow: var(--liquid-shadow), inset 0 1px 0 rgba(255, 255, 255, .82);
-    isolation: isolate;
-}
-
-/* Edge-compatible refraction fallback. The full viewport wallpaper is clipped
-   to this component, so its pixels remain aligned exactly with the page. */
-.profile-layout::before {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100vh;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background-color: transparent;
-    background-image: var(--site-background-image);
-    background-position: center center;
-    background-repeat: no-repeat;
-    background-size: cover;
-    background-attachment: fixed;
-    -webkit-mask: none;
-    mask: none;
-    filter: url('#liquid-glass-refraction') saturate(1.1) contrast(1.025);
-    clip-path: inset(
-        var(--profile-top, 80px)
-        var(--profile-right, 5vw)
-        var(--profile-bottom, 100px)
-        var(--profile-left, 5vw)
-        round 30px
-    );
-    opacity: .94;
-}
-
-.profile-layout::after {
-    z-index: 1;
-    opacity: .48;
-    mix-blend-mode: screen;
+    z-index: 0;
 }
 
 .profile-media,
@@ -222,6 +188,7 @@
         width: 100%;
         height: auto;
         overflow: visible;
+        --liquid-surface-radius: 24px;
         border-radius: 24px;
     }
 

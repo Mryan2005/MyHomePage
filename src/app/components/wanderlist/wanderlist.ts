@@ -1,4 +1,5 @@
 import {Component, computed, ElementRef, signal, ViewChild} from '@angular/core';
+import {GlassSurface} from '../glass-surface/glass-surface';
 import {WANDERLIST, WANDERLIST_DEFAULT_IMAGE, WanderlistStatus} from '../../data/wanderlist';
 
 type WanderlistFilter = 'all' | WanderlistStatus;
@@ -6,6 +7,7 @@ type WanderlistFilter = 'all' | WanderlistStatus;
 @Component({
     selector: 'app-wanderlist',
     standalone: true,
+    imports: [GlassSurface],
     templateUrl: './wanderlist.html',
     styleUrl: './wanderlist.scss',
 })

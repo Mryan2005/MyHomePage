@@ -16,10 +16,11 @@ describe('App', () => {
     expect(app).toBeTruthy();
   });
 
-  it('should render title', () => {
+  it('should render the main navigation and its glass surface', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, myhomeIndex');
+    expect(compiled.querySelector('nav [aria-current="page"]')?.textContent).toContain('Home');
+    expect(compiled.querySelector('app-topbar angular-liquid-glass-card')).not.toBeNull();
   });
 });

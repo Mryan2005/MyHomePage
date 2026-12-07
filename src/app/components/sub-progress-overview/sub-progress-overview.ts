@@ -1,3 +1,4 @@
+import {GlassSurface} from '../glass-surface/glass-surface';
 import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { GithubDiscussionsService } from '../../services/github-discussions.service';
@@ -18,7 +19,7 @@ interface StatusSegment {
 @Component({
     selector: 'app-sub-progress-overview',
     standalone: true,
-    imports: [CommonModule],
+    imports: [CommonModule, GlassSurface],
     templateUrl: './sub-progress-overview.html',
     styleUrl: './sub-progress-overview.scss'
 })

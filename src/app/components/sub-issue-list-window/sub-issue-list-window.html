@@ -1,4 +1,5 @@
-<div class="status-window liquid-refraction">
+<div class="status-window">
+    <app-glass-surface />
     <div *ngIf="loading" class="loading">Loading...</div>
     <div *ngIf="error" class="error">{{ error }}</div>
     <div *ngIf="!loading && !error && allDiscussions.length === 0" class="empty">No Task found</div>

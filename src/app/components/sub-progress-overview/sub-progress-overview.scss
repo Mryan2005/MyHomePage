@@ -20,13 +20,14 @@
 
 /* ===== Panel ===== */
 .progress-panel {
+    --liquid-surface-radius: 24px;
+    z-index: 0;
+    position: relative;
     width: 90%;
     max-width: 500px;
     border-radius: 24px;
-    background: rgba(255,255,255,.16);
     border: 1px solid rgba(255,255,255,.24);
     box-shadow: 0 8px 32px rgba(0,0,0,.08);
-    backdrop-filter: blur(2px);
     overflow: hidden;
     transform: translateY(16px) scale(0.97);
     opacity: 0;
@@ -170,12 +171,7 @@
 
 .progress-panel {
     border-color: var(--liquid-stroke);
-    background:
-        radial-gradient(circle at 90% 0, rgba(255, 255, 255, .68), transparent 34%),
-        linear-gradient(145deg, rgba(255, 255, 255, .58), rgba(222, 243, 255, .26));
     box-shadow: var(--liquid-shadow), inset 0 1px 0 rgba(255, 255, 255, .94);
-    backdrop-filter: var(--liquid-blur);
-    -webkit-backdrop-filter: var(--liquid-blur);
 }
 
 .panel-header { border-bottom: 1px solid rgba(255, 255, 255, .40); }

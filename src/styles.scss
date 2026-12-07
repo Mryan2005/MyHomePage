@@ -13,7 +13,6 @@
     --liquid-stroke-soft: rgba(255, 255, 255, .30);
     --liquid-shadow: 0 24px 70px rgba(18, 35, 64, .22), 0 4px 16px rgba(18, 35, 64, .10);
     --liquid-shadow-soft: 0 12px 32px rgba(18, 35, 64, .14);
-    --liquid-blur: none;
     --liquid-radius: 28px;
 }
 
@@ -35,14 +34,6 @@ body {
     background-color: #b9dfff;
     background-position: center;
     background-attachment: fixed;
-}
-
-.liquid-filter-defs {
-    position: fixed;
-    width: 0;
-    height: 0;
-    overflow: hidden;
-    pointer-events: none;
 }
 
 body::before,
@@ -86,58 +77,10 @@ a {
     background: rgba(10, 132, 255, .72);
 }
 
-/* Stable liquid lens surfaces: a narrow, independently filtered edge creates
-   the optical refraction cue without moving or hiding the real component. */
-.liquid-refraction {
-    position: relative;
-    z-index: 1;
-    isolation: isolate;
-}
-
-.liquid-refraction > * {
-    position: relative;
-    z-index: 2;
-}
-
-.liquid-refraction::before {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    z-index: 0;
-    pointer-events: none;
-    border-radius: inherit;
-    padding: 2px;
-    background:
-        conic-gradient(from 210deg at 50% 50%,
-            rgba(255, 255, 255, .92),
-            rgba(133, 211, 255, .28) 19%,
-            rgba(255, 255, 255, .18) 38%,
-            rgba(255, 255, 255, .82) 62%,
-            rgba(111, 187, 238, .24) 82%,
-            rgba(255, 255, 255, .92));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    filter: drop-shadow(0 1px 1px rgba(255, 255, 255, .55));
-}
-
-.liquid-refraction::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    border-radius: inherit;
-    background:
-        radial-gradient(120% 52% at 18% -8%, rgba(255, 255, 255, .55), transparent 48%),
-        linear-gradient(112deg, rgba(255, 255, 255, .34), transparent 18% 74%, rgba(172, 225, 255, .20));
-    box-shadow:
-        inset 1px 1px 0 rgba(255, 255, 255, .78),
-        inset -1px -1px 0 rgba(125, 181, 221, .18);
-    opacity: .72;
-    mix-blend-mode: soft-light;
+/* Let the library's SVG displacement filter sample the same wallpaper as the page. */
+main.main > * app-glass-surface .glass-filter,
+.bar-surface app-glass-surface .glass-filter {
+    background: var(--site-wallpaper, none) center / cover no-repeat fixed;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -149,37 +92,4 @@ a {
         animation-iteration-count: 1 !important;
         transition-duration: .01ms !important;
     }
-}
-
-/* Clear-glass mode: never blur the wallpaper behind a component. */
-.bar,
-.help-dropdown,
-.about-modal-overlay,
-.about-modal,
-app-footbar,
-.right-column,
-.issue-window,
-.status-window,
-.progress-panel,
-.overlay-bg,
-.finder-titlebar,
-.finder-sidebar,
-.finder-content,
-.finder-statusbar,
-.list-header,
-.context-menu,
-app-sub-travelling-window,
-.viewer,
-.viewer .close-btn {
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-}
-body:has(#rheostat-toggle:checked) > canvas {
-    visibility: hidden !important;
-}
-
-/* The glass renderer sits outside app-root's stacking context. On Travel,
-   keep it behind the navigation so the Wanderlist button remains visible. */
-body:has(.wanderlist-button) > canvas {
-    z-index: 0 !important;
 }

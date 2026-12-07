@@ -1,41 +1,48 @@
 <header id="topbar">
-    <div id="liquid-topbar" class="bar liquid-refraction" aria-hidden="true"></div>
-    <div class="bar bar-content items-center">
-        <div class="barItemBox" id="barTitleBox" (click)="clickBarButton1('Home')">
-            <div class="bar_title bar_p">Home</div>
-        </div>
-        <div class="barItemBox" id="barWorksBox" (click)="clickBarButton1('Works')">
-            <div class="bar_p">Works</div>
-        </div>
-        <div class="barItemBox" id="barTravelBox" (click)="clickBarButton1('Travel')">
-            <div class="bar_p">Travel</div>
-        </div>
-        <div class="barItemBox" id="barStatusBox" (click)="clickBarButton1('Now')">
-            <div class="bar_p">Now</div>
-        </div>
-        <div class="barItemBox" id="barFilesBox" (click)="clickBarButton1('Files')">
-            <div class="bar_p">Files</div>
-        </div>
-        <div class="barItemBox" id="barContactBox" (click)="clickBarButton1('Contact')">
-            <div class="bar_p">Contact</div>
-        </div>
-        <div
+    <div class="bar-surface">
+        <app-glass-surface blur="8px" [scale]="18" />
+    </div>
+    <nav class="bar-content" aria-label="Main navigation">
+        <button type="button" class="barItemBox" id="barTitleBox"
+                [attr.aria-current]="currentPage === 'home' ? 'page' : null"
+                (click)="clickBarButton1('Home')">
+            <span class="bar_title bar_p">Home</span>
+        </button>
+        <button type="button" class="barItemBox" id="barWorksBox"
+                [attr.aria-current]="currentPage === 'works' ? 'page' : null"
+                (click)="clickBarButton1('Works')">
+            <span class="bar_p">Works</span>
+        </button>
+        <button type="button" class="barItemBox" id="barTravelBox"
+                [attr.aria-current]="currentPage === 'travel' ? 'page' : null"
+                (click)="clickBarButton1('Travel')">
+            <span class="bar_p">Travel</span>
+        </button>
+        <button type="button" class="barItemBox" id="barStatusBox"
+                [attr.aria-current]="currentPage === 'now' ? 'page' : null"
+                (click)="clickBarButton1('Now')">
+            <span class="bar_p">Now</span>
+        </button>
+        <button type="button" class="barItemBox" id="barFilesBox"
+                [attr.aria-current]="currentPage === 'files' ? 'page' : null"
+                (click)="clickBarButton1('Files')">
+            <span class="bar_p">Files</span>
+        </button>
+        <button type="button" class="barItemBox" id="barContactBox"
+                [attr.aria-current]="currentPage === 'contact' ? 'page' : null"
+                (click)="clickBarButton1('Contact')">
+            <span class="bar_p">Contact</span>
+        </button>
+        <button
+            type="button"
             class="barItemBox help-button"
             id="barHelpBox"
+            [attr.aria-expanded]="showHelpMenu"
             [class.menu-open]="showHelpMenu"
             (click)="toggleHelpMenu($event)"
         >
-            <div class="bar_p">Help</div>
-            @if (showHelpMenu) {
-                <div class="help-dropdown" (click)="$event.stopPropagation()">
-                    @for (item of helpMenuItems; track item.label) {
-                        <button type="button" class="help-menu-item" (click)="item.action()">
-                            {{ item.label }}
-                        </button>
-                    }
-                </div>
-            }
-        </div>
+            <span class="bar_p">Help</span>
+        </button>
         <div class="bar_right"></div>
         @if (isTravelPage) {
             <button type="button" class="barItemBox wanderlist-button" aria-haspopup="dialog" (click)="openWanderlist()">
@@ -89,7 +96,17 @@
                 <p class="bar_p">{{ currentTime }}</p>
             </div>
         </div> -->
-    </div>
+    </nav>
+    @if (showHelpMenu) {
+        <div class="help-dropdown" (click)="$event.stopPropagation()">
+            <app-glass-surface blur="14px" [scale]="18" />
+            @for (item of helpMenuItems; track item.label) {
+                <button type="button" class="help-menu-item" (click)="item.action()">
+                    {{ item.label }}
+                </button>
+            }
+        </div>
+    }
 </header>
 
 <app-wanderlist />
@@ -102,6 +119,7 @@
     aria-describedby="roadmap-description"
     (click)="onRoadmapBackdropClick($event)"
 >
+    <app-glass-surface />
     <div class="about-modal-header">
         <h3 id="roadmap-title">roadmap</h3>
         <button
@@ -121,6 +139,7 @@
 @if (showAboutModal) {
     <div class="about-modal-overlay" (click)="closeAboutModal()">
         <div class="about-modal" (click)="$event.stopPropagation()">
+            <app-glass-surface />
             <div class="about-modal-header">
                 <h3>{{ aboutModalTitle }}</h3>
                 <button type="button" class="about-modal-close" (click)="closeAboutModal()">✕</button>

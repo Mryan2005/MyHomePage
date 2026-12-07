@@ -4,6 +4,9 @@
     display: flex;
     flex-direction: column;
     position: fixed;
+    z-index: 0;
+    --liquid-surface-radius: 24px;
+    --liquid-surface-tint: rgba(240, 247, 242, .89);
     inset: 0;
     width: min(1680px, 94vw);
     height: min(960px, 88dvh);
@@ -16,9 +19,6 @@
     color: #1b263b;
     border: 1px solid rgba(255, 255, 255, .88);
     border-radius: 24px;
-    background:
-        repeating-radial-gradient(ellipse at -12% -18%, transparent 0 47px, rgba(105, 145, 137, .075) 48px 49px, transparent 50px 78px),
-        #eff4f0;
     box-shadow: 0 28px 100px rgba(12, 28, 46, .3);
 
     &:not([open]) { display: none; }

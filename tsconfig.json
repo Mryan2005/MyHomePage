@@ -4,10 +4,7 @@
   "compileOnSave": false,
   "compilerOptions": {
     "baseUrl": "./", // 设置模块解析的基础路径
-    "moduleResolution": "node", // 使用 Node.js 的模块解析方式
-    "paths": {
-      "@angular/*": ["node_modules/@angular/*"] // 确保 Angular 模块路径正确
-    },
+    "moduleResolution": "bundler",
     "allowSyntheticDefaultImports": true, // 允许默认导入
     "esModuleInterop": true, // 确保与 CommonJS 模块互操作
     "strict": true,

@@ -1,3 +1,4 @@
+import {GlassSurface} from '../glass-surface/glass-surface';
 import {ChangeDetectorRef, Component, inject, OnDestroy, OnInit} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {HttpClient} from '@angular/common/http';
@@ -14,7 +15,7 @@ const DEFAULT_TASK_CATEGORY = 'Task';
 @Component({
     selector: 'app-sub-issue-list-window',
     standalone: true,
-    imports: [CommonModule],
+    imports: [CommonModule, GlassSurface],
     templateUrl: './sub-issue-list-window.html',
     styleUrl: './sub-issue-list-window.scss'
 })

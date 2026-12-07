@@ -1,8 +1,9 @@
+import {GlassSurface} from '../glass-surface/glass-surface';
 import { Component, OnInit } from '@angular/core';
 
 @Component({
     selector: 'app-footbar',
-    imports: [],
+    imports: [GlassSurface],
     standalone: true,
     templateUrl: './footbar.html',
     styleUrl: './footbar.scss'

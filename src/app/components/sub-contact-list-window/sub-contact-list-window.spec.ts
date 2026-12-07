@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { SubWorksListWindow } from './sub-works-list-window';
+import { SubContactListWindow } from './sub-contact-list-window';
 
-describe('SubWorksListWindow', () => {
-  let component: SubWorksListWindow;
-  let fixture: ComponentFixture<SubWorksListWindow>;
+describe('SubContactListWindow', () => {
+  let component: SubContactListWindow;
+  let fixture: ComponentFixture<SubContactListWindow>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SubWorksListWindow]
+      imports: [SubContactListWindow]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(SubWorksListWindow);
+    fixture = TestBed.createComponent(SubContactListWindow);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

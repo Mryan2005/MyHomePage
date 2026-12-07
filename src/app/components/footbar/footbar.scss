@@ -8,8 +8,6 @@
     display: flex;
     justify-content: center; /* 水平居中 */
     align-items: center; /* 垂直居中 */
-    background-color: transparent;
-    backdrop-filter: none;
     border-radius: 10px; /* 圆角 */
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* 阴影效果 */
     z-index: 1000; /* 确保在最上层 */
@@ -17,18 +15,18 @@
 
 :host {
     bottom: 18px;
+    --liquid-surface-tint: rgba(241, 249, 255, .76);
     min-height: 44px;
     height: auto;
     padding: 9px 16px;
-    gap: 2px;
+    max-width: calc(100% - 16px);
+    gap: 10px;
     color: var(--liquid-ink);
     font-size: 12px;
     border: 1px solid var(--liquid-stroke);
+    --liquid-surface-radius: 18px;
     border-radius: 18px;
-    background: #ffffff;
     box-shadow: var(--liquid-shadow-soft), inset 0 1px 0 rgba(255, 255, 255, .62);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
 }
 
 a {
@@ -39,4 +37,13 @@ a {
 
 a:hover { color: var(--liquid-blue); opacity: 1; }
 
-img { filter: drop-shadow(0 2px 5px rgba(15, 42, 76, .16)); }
+img { flex-shrink: 0; filter: drop-shadow(0 2px 5px rgba(15, 42, 76, .16)); }
+
+@media (max-width: 480px) {
+    :host {
+        gap: 6px;
+        padding-inline: 10px;
+        font-size: 10px;
+        text-align: center;
+    }
+}
