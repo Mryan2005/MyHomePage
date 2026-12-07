@@ -21,6 +21,6 @@ describe('App', () => {
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('nav [aria-current="page"]')?.textContent).toContain('Home');
-    expect(compiled.querySelector('app-topbar angular-liquid-glass-card')).not.toBeNull();
+    expect(compiled.querySelector('app-topbar app-glass-surface .refraction')).not.toBeNull();
   });
 });

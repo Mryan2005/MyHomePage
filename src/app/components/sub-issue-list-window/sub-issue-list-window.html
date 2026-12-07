@@ -1,5 +1,5 @@
 <div class="status-window">
-    <app-glass-surface />
+    <app-glass-surface class="wallpaper" />
     <div *ngIf="loading" class="loading">Loading...</div>
     <div *ngIf="error" class="error">{{ error }}</div>
     <div *ngIf="!loading && !error && allDiscussions.length === 0" class="empty">No Task found</div>
