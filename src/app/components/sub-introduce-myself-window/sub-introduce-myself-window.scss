@@ -63,7 +63,7 @@
     z-index: 3;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 1rem;
     width: 100%;
     height: 100%;
     min-width: 0;
@@ -78,70 +78,51 @@
     background: transparent;
     box-shadow: none;
     color: #10213a;
-    text-shadow: 0 1px 1px rgba(255, 255, 255, .92), 0 0 4px rgba(240, 248, 255, .84);
     scrollbar-gutter: stable;
 }
 
-.profile-heading {
-    margin: 0 0 12px;
-    padding: 0 10px;
+.profile-heading,
+.intro-text {
+    margin: 0;
 }
 
 .profile-kicker {
-    margin: 0 0 4px;
-    color: rgba(16, 33, 58, .60);
+    margin: 0 0 6px;
+    color: #34465e;
     font-size: 11px;
-    font-weight: 760;
+    font-weight: 700;
     letter-spacing: .16em;
 }
 
 .profile-heading h1 {
     margin: 0;
-    color: #10213a;
-    font-size: clamp(25px, 2.4vw, 36px);
-    line-height: 1.15;
-    letter-spacing: -.04em;
+    font-size: clamp(26px, 2.4vw, 36px);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -.02em;
 }
 
 .intro-text {
-    margin: 0;
-    padding: 9px 10px;
-    border: 0;
-    border-radius: 12px;
-    line-height: 1.75;
-    transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
-}
-
-.intro-text:hover {
-    transform: translateX(2px);
-    background: linear-gradient(135deg, rgba(255, 255, 255, .52), rgba(255, 255, 255, .16));
-    box-shadow: 0 8px 22px rgba(22, 52, 88, .08), inset 0 1px 0 rgba(255, 255, 255, .70);
+    max-inline-size: 40ic;
+    font-size: clamp(1rem, .92rem + .12vw, 1.0625rem);
+    font-weight: 500;
+    line-height: 1.8;
+    line-break: strict;
+    overflow-wrap: anywhere;
 }
 
 .portal-link {
-    position: relative;
+    font-size: inherit;
     font-weight: 750;
+    color: #782c18;
     cursor: pointer;
-    background: linear-gradient(90deg, #ff765c, #ffad67);
-    background-clip: text;
-    -webkit-background-clip: text;
-    color: transparent;
-    -webkit-text-fill-color: transparent;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .2em;
 }
 
-.portal-link::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 100%;
-    bottom: -2px;
-    height: 2px;
-    background: linear-gradient(90deg, #ff765c, #ffad67);
-    transition: right .25s ease;
-}
-
-.portal-link:hover::after {
-    right: 0;
+.portal-link:hover {
+    color: #591c0e;
 }
 
 .content::-webkit-scrollbar {
@@ -207,11 +188,6 @@
         padding: 24px 18px 30px;
         overflow: visible;
         scrollbar-gutter: auto;
-    }
-
-    .profile-heading,
-    .intro-text {
-        padding-inline: 4px;
     }
 }
 
