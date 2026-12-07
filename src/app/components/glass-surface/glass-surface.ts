@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component} from '@angular/core';
+import {ChangeDetectionStrategy, Component, input} from '@angular/core';
 import {LiquidGlassCardComponent} from 'angular-liquid-glass';
 
 @Component({
@@ -13,26 +13,12 @@ import {LiquidGlassCardComponent} from 'angular-liquid-glass';
             borderRadius="var(--liquid-surface-radius, 28px)"
             blur="0px"
             saturation="140%"
-            [scale]="120"
+            [scale]="scale()"
             background="transparent"
         />
     `,
-    styles: `
-        :host {
-            position: absolute;
-            inset: 0;
-            z-index: -1;
-            display: block;
-            pointer-events: none;
-            border-radius: inherit;
-        }
-
-        angular-liquid-glass-card {
-            display: block;
-            width: 100%;
-            height: 100%;
-            border-radius: inherit;
-        }
-    `,
+    styleUrl: './glass-surface.scss',
 })
-export class GlassSurface {}
+export class GlassSurface {
+    readonly scale = input(78);
+}

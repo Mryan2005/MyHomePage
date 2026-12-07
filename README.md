@@ -2,7 +2,7 @@
 
 本项目使用 Angular 21.2 和 [angular-liquid-glass 0.1.2](https://github.com/thiagopac/angular-liquid-glass)。开发与构建需要 Node.js 20.19+、22.12+ 或 24.x。
 
-各页面共用 `app-glass-surface`。它使用库的 `LiquidGlassCardComponent` 提供独立的背景层，并采用 Card 演示的折射强度 `120`。Glass Blur 为 `0px`，Background Color 为 `none`（`transparent`）。
+各页面共用 `app-glass-surface`。它使用库的 `LiquidGlassCardComponent` 提供独立的背景层，渲染 SVG 折射。主页、导航栏和页脚使用 CSS 蒙版将壁纸折射限制在玻璃边缘。Glass Blur 为 `0px`，Background Color 为 `none`（`transparent`）。
 
 ## Roadmap 配置
 

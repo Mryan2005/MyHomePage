@@ -75,6 +75,23 @@ a {
     background: rgba(10, 132, 255, .72);
 }
 
+/* The library displaces a viewport-aligned wallpaper sample. Clipping the result
+   to the bevel keeps the center of the card clear. */
+@supports (mask-composite: exclude) {
+    :is(main.main, .bar-surface) app-glass-surface .glass-filter {
+        padding: var(--liquid-bevel-width, 8px);
+        mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        mask-composite: exclude;
+    }
+
+    :is(main.main, .bar-surface) app-glass-surface .glass-filter::before {
+        content: "";
+        position: absolute;
+        inset: -48px;
+        background: var(--site-wallpaper, none) center / cover no-repeat fixed;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
