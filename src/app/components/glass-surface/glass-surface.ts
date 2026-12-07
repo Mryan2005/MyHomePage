@@ -12,7 +12,7 @@ import {LiquidGlassCardComponent} from 'angular-liquid-glass';
             height="100%"
             borderRadius="var(--liquid-surface-radius, 28px)"
             blur="0px"
-            saturation="100%"
+            saturation="140%"
             [scale]="scale()"
             background="transparent"
         />
