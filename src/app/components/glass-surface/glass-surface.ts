@@ -11,7 +11,7 @@ import {
     signal,
 } from '@angular/core';
 import {LiquidGlassFilterService} from 'angular-liquid-glass';
-import {createEdgeOptics} from './edge-optics';
+import {createEdgeOptics, limitRefractionScale} from './edge-optics';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 let nextFilterId = 0;
@@ -39,13 +39,14 @@ export class GlassSurface {
         const destroy = inject(DestroyRef);
         const filters = inject(LiquidGlassFilterService);
 
-        effect(() => filters.setScale(this.filterId, this.scale()));
+        const bevelWidth = signal(0);
+        effect(() => filters.setScale(this.filterId, limitRefractionScale(this.scale(), bevelWidth())));
 
         afterNextRender(() => {
             const window = document.defaultView;
             if (!window) return;
 
-            const removeFilter = filters.create(this.filterId, this.scale());
+            const removeFilter = filters.create(this.filterId, 0);
             destroy.onDestroy(removeFilter);
             const filter = document.getElementById(this.filterId);
             const turbulence = filter?.querySelector('feTurbulence');
@@ -87,9 +88,12 @@ export class GlassSurface {
                 const radiusValue = style.borderTopLeftRadius;
                 const radius = parseFloat(radiusValue) *
                     (radiusValue.endsWith('%') ? Math.min(width, height) / 100 : 1);
-                const rim = parseFloat(style.getPropertyValue('--liquid-bevel-width'));
+                const rim = Math.min(width / 2, height / 2,
+                    parseFloat(style.getPropertyValue('--liquid-bevel-width')));
                 const edge = createEdgeOptics(document, width, height, radius, rim);
                 if (!edge) return;
+
+                bevelWidth.set(rim);
 
                 map.setAttribute('width', String(width));
                 map.setAttribute('height', String(height));
