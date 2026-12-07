@@ -12,6 +12,11 @@ export const contactslist: Contact[] = [
         valid: true
     },
     {
+        title: 'ChatGPT: mryan2005',
+        url: 'https://chatgpt.com/u/mryan2005',
+        valid: true
+    },
+    {
         title: 'Blog: Mryan2005\'s blog',
         url: 'https://blog.mryan2005.top',
         valid: true

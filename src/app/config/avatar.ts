@@ -5,5 +5,6 @@ import { Injectable } from '@angular/core';
 })
 
 export class AvatarService {
-    avatarUrl: string = 'assets/images/avatar.jpg';
+    avatarUrl: string = 'assets/images/avatar.png';
+    portraitUrl: string = 'assets/images/avatar-portrait.webp';
 }

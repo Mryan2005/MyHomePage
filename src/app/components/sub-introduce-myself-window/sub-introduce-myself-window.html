@@ -1,81 +1,82 @@
 <section class="profile-layout" aria-labelledby="profile-title">
     <app-glass-surface class="wallpaper" />
-    <aside class="profile-media">
-        <img src="{{ avatarService.avatarUrl }}" alt="个人图片" class="profile-image">
-    </aside>
+    <picture class="profile-media">
+        <source media="(min-width: 701px)" [attr.srcset]="avatarService.portraitUrl">
+        <img [src]="avatarService.avatarUrl" alt="个人图片" class="profile-image">
+    </picture>
 
     <section class="profile-content-panel">
-        <article class="content">
+        <article class="content" lang="zh-CN">
         <header class="profile-heading">
             <p class="profile-kicker">ABOUT ME</p>
             <h1 id="profile-title" class="text-xl">曾经有一个人</h1>
         </header>
 
-        <p class="intro-text text-base">
+        <p class="intro-text">
         曾经有一个人，自幼便对世间各种新奇事物抱有浓厚的兴趣。他似乎有一种不太寻常的习惯：当别人满足于知道一件事物如何使用时，他却总想弄明白它究竟是如何运作的。这种好奇心究竟为他带来了多少益处，尚且难以估量；但可以肯定的是，它使他在很长一段时间里，都不大愿意只做一个安分守己的使用者。
         </p>
 
-        <p class="intro-text text-base">
+        <p class="intro-text">
         这个人恰好成长于互联网迅速发展的时代。计算机、网络与程序设计逐渐进入他的生活，并最终成为他长期的兴趣。起初，他不过是对屏幕背后的世界感到好奇；后来，却渐渐养成了研究其运行原理的习惯。至于他究竟从何时开始由一个普通的计算机使用者变成了程序开发者，恐怕连他自己也很难指出一个确切的日子。
         </p>
 
-        <p class="intro-text text-base">
+        <p class="intro-text">
         进入大学后，他选择了人工智能作为自己的专业。在一般人看来，这是一门研究如何使机器表现出智能的学科；但在他眼中，人工智能所涉及的问题似乎远不止于此。他对于机器如何理解和生成语言抱有兴趣，同时也关心人类为什么需要语言，以及那些由语言承载的记忆、情感和故事，究竟是如何形成的。
         </p>
 
-        <p class="intro-text text-base">
+        <p class="intro-text">
         与许多专注于某一领域的学生不同，他似乎始终不愿在理工与人文之间划出一道明确的界限。一方面，他研究神经网络、语言模型和软件架构；另一方面，又热衷于人物塑造、世界观构建与故事创作。对于前者，他希望理解机器为什么能够生成文字；对于后者，他则试图弄清楚，为什么同样由文字构成的故事，有时竟能使人产生如此复杂的情感。
         </p>
 
-        <p class="intro-text text-base">
+        <p class="intro-text">
         这种兴趣上的交错，也使他的日常活动显得颇为繁杂。在大学期间，他参与过各种程序设计与软件开发项目，也尝试构建属于自己的人工智能产品。其中有些项目已经完成，有些则经历了多次修改，还有一些在不断增加新功能之后，逐渐变得与最初的设计大不相同。
         </p>
 
-        <p class="intro-text text-base">
+        <p class="intro-text">
         他对此似乎并不十分懊恼。与其说他热衷于完成某项既定的工作，不如说他更容易被工作过程中偶然出现的新问题所吸引。一个原本只需要解决的小问题，常常会引出另一项新的设计；而这项设计，又可能使整个项目多出若干原先并不存在的功能。至于这些不断增加的想法究竟何时才能全部实现，目前尚无确切答案。
         </p>
 
-        <p class="intro-text text-base">
+        <p class="intro-text">
         除了计算机和文学，他近来又培养出了一项颇为特别的兴趣：学习香港通行的粤语。
         </p>
 
-        <p class="intro-text text-base">
+        <p class="intro-text">
         这项爱好最初并没有什么宏大的目的，不过是偶然接触到一些富有地方特色的表达，随后便对其语音、词汇和日常使用方式产生了兴趣。他开始查阅资料、模仿发音，并尝试在平日的交流中使用几句粤语。至于他现在究竟能够熟练使用多少，恐怕还需要经过进一步的考察。
         </p>
 
-        <p class="intro-text text-base">
+        <p class="intro-text">
         然而，这种语言上的兴趣，似乎又与他对城市和未来生活的思考有着某种联系。他对于自己将来应当在何处生活，向来抱有一些个人的见解。比起单纯讨论某座城市能够提供多少机会，他似乎更关心一个人能否在自己真正喜欢的地方长期生活。上海与香港，便先后成为他人生规划中颇为重要的地名。
         </p>
 
-        <p class="intro-text text-base">
+        <p class="intro-text">
         他的朋友们也逐渐发现，这个人的谈话往往很难严格限定在某个领域。讨论程序设计时，他可能忽然谈起文学与人物性格；讨论故事创作时，又可能转而解释语言模型的工作机制。偶尔，他还会在谈话中夹杂几句粤语，使人不免怀疑，他究竟是在为人工智能研究作准备，还是已经开始设想自己未来在维多利亚港附近的生活。
         </p>
 
-        <p class="intro-text text-base">
+        <p class="intro-text">
         至于他的未来究竟如何，目前仍然难以断言。他可能成为一名研究者，也可能从事软件工程、产品设计，或者继续投入那些尚未完成的故事与人工智能项目。以他目前兴趣之广泛、计划之繁多而言，要准确预测其最终选择，恐怕不是一件容易的事。
         </p>
 
-        <p class="intro-text text-base">
+        <p class="intro-text">
         不过，这个人身上倒有一项相对稳定的特点：他不大满足于事物已经存在这一事实，而总希望进一步追问其存在的原因；他也不愿仅仅把技术看作提高效率的工具，而更愿意思考技术与人的关系。
         </p>
 
-        <p class="intro-text text-base">
+        <p class="intro-text">
         这种习惯究竟会使他有所成就，还是令他在过多的兴趣之间耗费精力，现在还不能轻易下结论。毕竟，他的人生尚处于相当早期的阶段，而那些他所热衷讨论的未来，也还远没有真正到来。
         </p>
 
-        <p class="intro-text text-base">
+        <p class="intro-text">
         这个人的名字，叫作 <strong>Mryan2005</strong>。
         </p>
 
-        <p class="intro-text text-base">
+        <p class="intro-text">
         当然，如果由他本人来作自我介绍，事情大概不会如此严肃。他多半会省去前面所有冗长的叙述，只留下这样一句话：
         </p>
 
-        <p class="intro-text text-base">
-        <strong>「<span class="text-base portal-link" (click)="openCialloImage()">Ciallo～(∠・ω&lt; )⌒☆！</span>我叫 Mryan2005。」</strong>
+        <p class="intro-text">
+        <strong>「<span class="portal-link" (click)="openCialloImage()">Ciallo～(∠・ω&lt; )⌒☆！</span>我叫 Mryan2005。」</strong>
         </p>
 
-        <p class="intro-text text-base">
+        <p class="intro-text">
         以下是我的技能：
         </p>
         <div class="flex flex-wrap items-center gap-1 pr-32 md-2" style="padding: 6px">
@@ -455,16 +456,16 @@
                 </g>
             </svg>
         </div>
-        <p class="intro-text text-base">
+        <p class="intro-text">
             我的项目经历嘛，我单开了一个页面，感兴趣的话可以点进去看看。
         </p>
-        <p class="intro-text text-base"><span class="text-base portal-link" (click)="openPortal()">传送门</span></p>
-        <p class="intro-text text-base">
+        <p class="intro-text"><span class="portal-link" (click)="openPortal()">传送门</span></p>
+        <p class="intro-text">
             或许你会觉得，这种"曾经有一个人"的写法有些熟悉。
         </p>
-        <p class="intro-text text-base">
+        <p class="intro-text">
             没错，它借鉴了
-            <span class="text-base portal-link" (click)="photoViewer.open(adam_smith_avatar, '')">
+            <span class="portal-link" (click)="photoViewer.open(adam_smith_avatar, '')">
                 《国富论》的作者 Adam Smith（亚当·斯密）
             </span>
             的生平介绍
