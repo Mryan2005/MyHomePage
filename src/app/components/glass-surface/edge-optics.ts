@@ -47,17 +47,19 @@ export function createEdgeOptics(
             const normalY = Math.sign(vertical) *
                 (diagonal > 0 ? outerY / diagonal : Number(distanceY > distanceX));
             const t = depth / bevel;
-            const bend = 92 * (1 - t) ** 2;
+            const bend = 101 * (1 - t) ** 1.45;
             const transmission = (1 - t) ** 2 * (1 + 2 * t);
             displacement.data[pixel] -= Math.round(bend * normalX);
             displacement.data[pixel + 1] -= Math.round(bend * normalY);
             displacement.data[pixel + 2] = Math.round(255 * transmission);
 
-            // Concentrate light near the outer curve, strongest toward the upper-left light.
+            // A narrow glint follows the curvature. A weaker reflection lights the opposite edge.
             const keyLight = Math.max(0, -0.4 * normalX - 0.916 * normalY);
             const reflectedLight = Math.max(0, 0.65 * normalX + 0.76 * normalY);
-            const highlight = (0.08 + 0.57 * keyLight ** 2 + 0.16 * reflectedLight ** 2) *
-                Math.exp(-depth / (0.7 + bevel * 0.09)) * transmission;
+            const glint = (0.81 * keyLight ** 4 + 0.54 * reflectedLight ** 5) * Math.exp(-depth / 1.35);
+            const sheen = (0.035 + 0.09 * keyLight + 0.035 * reflectedLight) *
+                Math.exp(-depth / (bevel * 0.24));
+            const highlight = (glint + sheen) * transmission;
 
             reflection.data[pixel] = 255;
             reflection.data[pixel + 1] = 255;

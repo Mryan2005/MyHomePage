@@ -29,7 +29,7 @@ let nextFilterId = 0;
     styleUrl: './glass-surface.scss',
 })
 export class GlassSurface {
-    readonly scale = input(78);
+    readonly scale = input(110);
     protected readonly optics = signal<{filter: string; reflection: string} | null>(null);
     private readonly filterId = `homepage-glass-${nextFilterId++}`;
 

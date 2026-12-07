@@ -18,8 +18,8 @@
 .bar-surface {
     position: relative;
     z-index: 0;
-    border: 1px solid var(--liquid-stroke);
-    box-shadow: var(--liquid-shadow-soft);
+    border: 1px solid rgba(239, 249, 255, .38);
+    box-shadow: 0 9px 24px rgba(18, 35, 64, .10);
     --liquid-surface-radius: 18px;
 }
 
