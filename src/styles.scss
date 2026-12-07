@@ -34,32 +34,6 @@ body {
     background: #b9dfff var(--site-wallpaper, none) center / cover no-repeat fixed;
 }
 
-body::before,
-body::after {
-    content: "";
-    position: fixed;
-    pointer-events: none;
-    z-index: -1;
-    border-radius: 50%;
-    filter: blur(18px);
-}
-
-body::before {
-    width: 42vw;
-    height: 42vw;
-    top: -18vw;
-    right: -8vw;
-    background: radial-gradient(circle, rgba(155, 235, 255, .58), rgba(80, 144, 255, 0) 70%);
-}
-
-body::after {
-    width: 38vw;
-    height: 38vw;
-    left: -12vw;
-    bottom: -18vw;
-    background: radial-gradient(circle, rgba(255, 190, 238, .48), rgba(255, 255, 255, 0) 72%);
-}
-
 button,
 input,
 select {
@@ -84,7 +58,9 @@ app-glass-surface .glass-card .glass-distortion-overlay {
 /* The library displaces a viewport-aligned wallpaper sample. Clipping the result
    to the bevel keeps the center of the card clear. */
 @supports (mask-composite: exclude) {
-    :is(main.main, .bar-surface) app-glass-surface .glass-filter {
+    :is(main.main, .bar-surface) app-glass-surface .glass-card .glass-filter {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
         padding: var(--liquid-bevel-width, 8px);
         mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
         mask-composite: exclude;
