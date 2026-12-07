@@ -9,46 +9,23 @@
 }
 
 .refraction,
-:host::after {
+.reflection {
     position: absolute;
     inset: 0;
     border-radius: inherit;
 }
 
-:host::after {
-    content: "";
-    box-shadow:
-        inset 0 1px 2px rgba(255, 255, 255, .88),
-        inset 0 -1px 2px rgba(217, 237, 255, .66);
+.refraction {
+    backdrop-filter: var(--glass-filter);
 }
 
-@supports (mask-composite: exclude) {
-    .refraction,
-    :host::after {
-        padding: var(--liquid-bevel-width);
-        mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-        mask-composite: exclude;
-    }
+:host(.wallpaper) .refraction {
+    background: var(--site-wallpaper, none) center / cover no-repeat fixed;
+    filter: var(--glass-filter);
+    backdrop-filter: none;
+}
 
-    .refraction {
-        backdrop-filter: var(--glass-filter, none);
-    }
-
-    :host(.wallpaper) .refraction {
-        background: var(--site-wallpaper, none) center / cover no-repeat fixed;
-        filter: var(--glass-filter, none);
-        backdrop-filter: none;
-    }
-
-    :host::after {
-        background: conic-gradient(
-            from 225deg,
-            rgba(161, 205, 255, .08),
-            rgba(255, 255, 255, .44) 24%,
-            rgba(217, 238, 255, .09) 40%,
-            rgba(78, 116, 163, .14) 56%,
-            rgba(222, 243, 255, .39) 76%,
-            rgba(161, 205, 255, .08)
-        );
-    }
+.reflection {
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
 }

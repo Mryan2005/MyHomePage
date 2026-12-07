@@ -11,7 +11,7 @@ import {
     signal,
 } from '@angular/core';
 import {LiquidGlassFilterService} from 'angular-liquid-glass';
-import {createEdgeDisplacementMap} from './edge-displacement-map';
+import {createEdgeOptics} from './edge-optics';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 let nextFilterId = 0;
@@ -20,12 +20,17 @@ let nextFilterId = 0;
     selector: 'app-glass-surface',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {'aria-hidden': 'true'},
-    template: '<span class="refraction" [style.--glass-filter]="filter()"></span>',
+    template: `
+        @if (optics(); as edge) {
+            <span class="refraction" [style.--glass-filter]="edge.filter"></span>
+            <span class="reflection" [style.background-image]="edge.reflection"></span>
+        }
+    `,
     styleUrl: './glass-surface.scss',
 })
 export class GlassSurface {
     readonly scale = input(78);
-    protected readonly filter = signal<string | null>(null);
+    protected readonly optics = signal<{filter: string; reflection: string} | null>(null);
     private readonly filterId = `homepage-glass-${nextFilterId++}`;
 
     constructor() {
@@ -38,7 +43,7 @@ export class GlassSurface {
 
         afterNextRender(() => {
             const window = document.defaultView;
-            if (!window || !CSS.supports('mask-composite', 'exclude')) return;
+            if (!window) return;
 
             const removeFilter = filters.create(this.filterId, this.scale());
             destroy.onDestroy(removeFilter);
@@ -60,6 +65,21 @@ export class GlassSurface {
             displacement.setAttribute('in2', 'edgeMap');
             displacement.setAttribute('xChannelSelector', 'R');
             displacement.setAttribute('yChannelSelector', 'G');
+            displacement.setAttribute('result', 'bentBackdrop');
+
+            // The blue channel feathers the warped pixels into the original background.
+            const opacity = document.createElementNS(SVG_NS, 'feColorMatrix');
+            opacity.setAttribute('in', 'edgeMap');
+            opacity.setAttribute('type', 'matrix');
+            opacity.setAttribute('values', '0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 1 0 0');
+            opacity.setAttribute('result', 'edgeOpacity');
+            displacement.before(opacity);
+
+            const blend = document.createElementNS(SVG_NS, 'feComposite');
+            blend.setAttribute('in', 'bentBackdrop');
+            blend.setAttribute('in2', 'edgeOpacity');
+            blend.setAttribute('operator', 'in');
+            filter.append(blend);
 
             const observer = new ResizeObserver(([{contentRect: {width, height}}]) => {
                 if (width < 1 || height < 1) return;
@@ -68,13 +88,16 @@ export class GlassSurface {
                 const radius = parseFloat(radiusValue) *
                     (radiusValue.endsWith('%') ? Math.min(width, height) / 100 : 1);
                 const rim = parseFloat(style.getPropertyValue('--liquid-bevel-width'));
-                const mapImage = createEdgeDisplacementMap(document, width, height, radius, rim);
-                if (!mapImage) return;
+                const edge = createEdgeOptics(document, width, height, radius, rim);
+                if (!edge) return;
 
                 map.setAttribute('width', String(width));
                 map.setAttribute('height', String(height));
-                map.setAttribute('href', mapImage);
-                this.filter.set(`url("#${this.filterId}")`);
+                map.setAttribute('href', edge.displacement);
+                this.optics.set({
+                    filter: `url("#${this.filterId}")`,
+                    reflection: `url("${edge.reflection}")`,
+                });
             });
 
             observer.observe(host);

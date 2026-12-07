@@ -2,7 +2,7 @@
 
 本项目使用 Angular 21.2 和 [angular-liquid-glass 0.1.2](https://github.com/thiagopac/angular-liquid-glass)。开发与构建需要 Node.js 20.19+、22.12+ 或 24.x。
 
-各页面共用 `app-glass-surface`。组件使用库的 `LiquidGlassFilterService` 管理 SVG 滤镜，根据边缘形状生成位移图，并用 CSS 蒙版将折射和高光限制在边缘。玻璃中心透明，模糊为 `0px`。
+各页面共用 `app-glass-surface`。组件使用库的 `LiquidGlassFilterService` 管理 SVG 滤镜，根据圆角形状生成平滑衰减的折射图和独立的反光图，将两种效果限制在边缘。玻璃中心透明，模糊为 `0px`。
 
 ## Roadmap 配置
 
