@@ -1,3 +1,4 @@
+import {ReadingGlass} from './components/controls/reading-glass';
 import {lazy, Suspense, useEffect} from 'react';
 import {Navigate, Route, Routes, useLocation} from 'react-router-dom';
 import {Footbar} from './components/footbar/footbar';
@@ -46,6 +47,7 @@ export function App({hostname}: {hostname: string}) {
             <ProgressOverview />
             <SlidingAncestorRheostat />
             <PhotoOverlay />
+            <ReadingGlass />
         </SiteProvider>
     );
 }
