@@ -13,8 +13,3 @@ export const clearOptics = {
     specular: 0.32,
     radius: 'auto',
 } as const;
-
-export function lensOptics(height?: number) {
-    const rim = height ? Math.max(1, Math.round(height * 0.08)) : undefined;
-    return {...clearOptics, variant: 'lens', bezel: rim, thickness: rim && rim * 1.75} as const;
-}

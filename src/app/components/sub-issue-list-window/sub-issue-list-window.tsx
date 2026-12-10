@@ -65,7 +65,7 @@ export function Now() {
 
     return (
         <div className="now-window">
-            <GlassPanel followWithin=".issue-list" aria-label="近况" className="status-window">
+            <GlassPanel aria-label="近况" className="status-window">
                 {loading ? <div className="loading">Loading...</div> : null}
 
                 {error ? <div className="error">{error}</div> : null}

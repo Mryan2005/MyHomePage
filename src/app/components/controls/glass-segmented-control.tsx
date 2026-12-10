@@ -1,7 +1,6 @@
 'use client';
 
 import {type CSSProperties, type KeyboardEvent, type ReactNode, useState} from 'react';
-import {useLensTrack} from './glass-lens-track';
 
 export type GlassSegmentedControlItem = {
     value: string;
@@ -22,15 +21,6 @@ export type GlassSegmentedControlProps = {
     'aria-label': string;
 };
 
-// Measured on iOS 26 in points: a 30 tall track with the selected segment
-// inset by 2 on every side.
-const PAD = 2;
-
-/**
- * An iOS 26 segmented control: a white pill marks the selected segment at
- * rest, and rises into a magnifying glass lens that you can drag to another
- * segment. It is a radio group: arrow keys move and select.
- */
 export function GlassSegmentedControl({
     items,
     value: valueProp,
@@ -43,7 +33,6 @@ export function GlassSegmentedControl({
     'aria-label': ariaLabel,
 }: GlassSegmentedControlProps) {
     const [uncontrolled, setUncontrolled] = useState(defaultValue ?? items[0]?.value);
-    // The glass follows `current` wherever it changes from: a pointer, a key or a new `value`.
     const current = valueProp ?? uncontrolled;
 
     const count = items.length;
@@ -63,7 +52,6 @@ export function GlassSegmentedControl({
         return index;
     };
 
-    const track = useLensTrack({count, activeIndex, pad: PAD, lensWidth: 1.12, lensHeight: 1.3, onPick: select});
 
     const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
         const forward = event.key === 'ArrowRight' || event.key === 'ArrowDown';
@@ -81,65 +69,48 @@ export function GlassSegmentedControl({
         radios?.[target]?.focus();
     };
 
-    const columns: CSSProperties = {display: 'grid', gridTemplateColumns: `repeat(${count}, 1fr)`, padding: PAD};
-    const pointer = disabled ? {} : track.rootProps;
-
     return (
         <div
-            ref={track.rootRef}
+            role="radiogroup"
+            aria-label={ariaLabel}
+            aria-disabled={disabled || undefined}
             className={['glass-segmented', className].filter(Boolean).join(' ')}
-            style={style}
-            data-disabled={disabled ? '' : undefined}
-            {...pointer}
+            style={{...style, gridTemplateColumns: `repeat(${count}, 1fr)`}}
+            onPointerDown={event => {
+                if (!disabled && event.isPrimary && event.button === 0 &&
+                    (event.target as Element).closest('button:enabled')) {
+                    event.currentTarget.setPointerCapture(event.pointerId);
+                }
+            }}
+            onPointerUp={event => {
+                const group = event.currentTarget;
+                if (!group.hasPointerCapture(event.pointerId)) return;
+                const radio = document.elementFromPoint(event.clientX, event.clientY)?.closest('button:enabled');
+                if (radio && group.contains(radio)) select(Number(radio.getAttribute('data-index')));
+            }}
         >
-            <span ref={track.pillRef} className="glass-segmented__pill" aria-hidden="true" style={track.pillStyle} />
-            <div
-                ref={track.baseRef}
-                className="glass-segmented__base"
-                role="radiogroup"
-                aria-label={ariaLabel}
-                aria-disabled={disabled || undefined}
-                style={columns}
-            >
-                {items.map((item, index) => {
-                    const selected = item.value === current;
-                    return (
-                        <button
-                            key={item.value}
-                            type="button"
-                            role="radio"
-                            aria-checked={selected}
-                            tabIndex={selected ? 0 : -1}
-                            disabled={disabled || item.disabled}
-                            className="glass-segmented__item"
-                            data-selected={selected ? '' : undefined}
-                            onClick={(event) => {
-                                if (event.detail === 0) select(index);
-                            }}
-                            onKeyDown={(event) => onKeyDown(event, index)}
-                        >
-                            {item.label}
-                        </button>
-                    );
-                })}
-            </div>
-            {track.lens}
-            <div
-                ref={track.accentRef}
-                className="glass-segmented__accent"
-                aria-hidden="true"
-                style={{...columns, ...track.accentStyle}}
-            >
-                {items.map((item) => (
-                    <span
+            {items.map((item, index) => {
+                const selected = item.value === current;
+                return (
+                    <button
+                        data-index={index}
                         key={item.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        tabIndex={selected ? 0 : -1}
+                        disabled={disabled || item.disabled}
                         className="glass-segmented__item"
-                        data-selected={item.value === current ? '' : undefined}
+                        data-selected={selected ? '' : undefined}
+                        onClick={(event) => {
+                            if (event.detail === 0) select(index);
+                        }}
+                        onKeyDown={(event) => onKeyDown(event, index)}
                     >
                         {item.label}
-                    </span>
-                ))}
-            </div>
+                    </button>
+                );
+            })}
             {name !== undefined && current !== undefined && <input type="hidden" name={name} value={current} />}
         </div>
     );

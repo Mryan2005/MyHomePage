@@ -5,7 +5,7 @@ import './sub-contact-list-window.scss';
 export function Contact() {
     return (
         <div className="contact-window">
-            <GlassPanel followWithin=".issue-list" aria-label="Contact" className="issue-window">
+            <GlassPanel aria-label="Contact" className="issue-window">
                 <ul role="list" className="issue-list">
                     {contacts.map((contact) => (
                         <li key={contact.url} className="issue-row">

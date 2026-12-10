@@ -1,33 +1,11 @@
-import {useId, useRef, type ComponentProps} from 'react';
+import {useId, type ComponentProps} from 'react';
 import {GlassSurface} from '../glass-surface/glass-surface';
 import './glass-controls.scss';
 
-export function GlassPanel({className = '', followWithin, children, ...props}: ComponentProps<'section'> & {followWithin?: string}) {
-    const drop = useRef<HTMLSpanElement>(null);
-    function hideDrop() {
-        if (drop.current) drop.current.hidden = true;
-    }
+export function GlassPanel({className = '', children, ...props}: ComponentProps<'section'>) {
     return (
-        <section {...props} className={`glass-panel ${className}`}
-            onPointerMove={followWithin ? event => {
-                const lens = drop.current;
-                if (!lens) return;
-                if (event.pointerType !== 'mouse' || !(event.target as Element).closest(followWithin)) {
-                    hideDrop();
-                    return;
-                }
-                const panel = event.currentTarget;
-                const rect = panel.getBoundingClientRect();
-                const x = event.clientX - rect.left - panel.clientLeft + panel.scrollLeft;
-                const y = event.clientY - rect.top - panel.clientTop + panel.scrollTop;
-                lens.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
-                lens.hidden = false;
-            } : props.onPointerMove}
-            onPointerLeave={followWithin ? hideDrop : props.onPointerLeave}
-            onKeyDownCapture={followWithin ? hideDrop : props.onKeyDownCapture}
-        >
+        <section {...props} className={`glass-panel ${className}`}>
             <GlassSurface />
-            {followWithin && <span hidden ref={drop} className="panel-pointer-drop" aria-hidden="true"><GlassSurface variant="lens" /></span>}
             {children}
         </section>
     );

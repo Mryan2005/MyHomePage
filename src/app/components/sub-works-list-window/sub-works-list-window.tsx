@@ -5,7 +5,7 @@ import './sub-works-list-window.scss';
 export function Works() {
     return (
         <div className="works-window">
-            <GlassPanel followWithin=".issue-list" aria-label="Works" className="issue-window">
+            <GlassPanel aria-label="Works" className="issue-window">
                 <ul role="list" className="issue-list">
                     {works.map((work) => (
                         <li key={work.url} className="issue-row">

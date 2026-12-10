@@ -175,7 +175,7 @@ export function Files() {
 
     return (
         <div className="files-window">
-            <GlassPanel followWithin=".finder-sidebar, .finder-grid, .finder-list, .finder-titlebar" aria-label="共享文件" className="issue-window finder-window">
+            <GlassPanel aria-label="共享文件" className="issue-window finder-window">
                 <header className="finder-titlebar">
                     <div className="traffic-lights">
                         <span className="tl tl-red" title="关闭" />
