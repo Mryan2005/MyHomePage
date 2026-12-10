@@ -1,49 +1,51 @@
-:host {
-    // 底部栏样式
-    position: fixed;
-    bottom: 1.5rem;
-    padding: 1rem; /* 左右内边距 */
-    width: auto; /* 宽度自适应 */
-    height: 3rem; /* 高度固定 */
-    display: flex;
-    justify-content: center; /* 水平居中 */
-    align-items: center; /* 垂直居中 */
-    border-radius: 10px; /* 圆角 */
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* 阴影效果 */
-    z-index: 1000; /* 确保在最上层 */
-}
+.footbar {
+    & {
+        // 底部栏样式
+        position: fixed;
+        bottom: 1.5rem;
+        padding: 1rem; /* 左右内边距 */
+        width: auto; /* 宽度自适应 */
+        height: 3rem; /* 高度固定 */
+        display: flex;
+        justify-content: center; /* 水平居中 */
+        align-items: center; /* 垂直居中 */
+        border-radius: 10px; /* 圆角 */
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* 阴影效果 */
+        z-index: 1000; /* 确保在最上层 */
+    }
 
-:host {
-    bottom: 18px;
-    min-height: 44px;
-    height: auto;
-    padding: 9px 16px;
-    max-width: calc(100% - 16px);
-    gap: 10px;
-    color: white;
-    text-shadow: 0 1px 3px rgba(4, 18, 38, .9);
-    font-size: 12px;
-    border: 1px solid rgba(239, 249, 255, .38);
-    --liquid-surface-radius: 18px;
-    border-radius: 18px;
-    box-shadow: 0 9px 24px rgba(18, 35, 64, .10);
-}
+    & {
+        bottom: 18px;
+        min-height: 44px;
+        height: auto;
+        padding: 9px 16px;
+        max-width: calc(100% - 16px);
+        gap: 10px;
+        color: white;
+        text-shadow: 0 1px 3px rgba(4, 18, 38, .9);
+        font-size: 12px;
+        border: 1px solid var(--liquid-stroke);
+        --liquid-surface-radius: 18px;
+        border-radius: 18px;
+        box-shadow: var(--liquid-shadow);
+    }
 
-a {
-    text-decoration: none;
-    opacity: .96;
-    transition: opacity .2s ease, color .2s ease;
-}
+    a {
+        text-decoration: none;
+        opacity: .96;
+        transition: opacity .2s ease, color .2s ease;
+    }
 
-a:hover { color: #d5eaff; opacity: 1; }
+    a:hover { color: #d5eaff; opacity: 1; }
 
-img { flex-shrink: 0; filter: drop-shadow(0 2px 5px rgba(15, 42, 76, .16)); }
+    img { flex-shrink: 0; filter: drop-shadow(0 2px 5px rgba(15, 42, 76, .16)); }
 
-@media (max-width: 480px) {
-    :host {
-        gap: 6px;
-        padding-inline: 10px;
-        font-size: 10px;
-        text-align: center;
+    @media (max-width: 480px) {
+        & {
+            gap: 6px;
+            padding-inline: 10px;
+            font-size: 10px;
+            text-align: center;
+        }
     }
 }

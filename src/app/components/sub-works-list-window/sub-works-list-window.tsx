@@ -1,0 +1,33 @@
+import {GlassLink, GlassPanel} from '../controls/glass-controls';
+import {workslist as works} from '../../data/works';
+import './sub-works-list-window.scss';
+
+export function Works() {
+    return (
+        <div className="works-window">
+            <GlassPanel followWithin=".issue-list" aria-label="Works" className="issue-window">
+                <ul role="list" className="issue-list">
+                    {works.map((work) => (
+                        <li key={work.url} className="issue-row">
+                            <GlassLink href={work.url}>
+                                <span className="issue-title"> {work.title} </span>
+                            </GlassLink>
+                            <span className="status">
+                                <span
+                                    className={(
+                                        'badge' +
+                                        (work.public ? ' done' : '') +
+                                        (!work.public ? ' working' : '')
+                                    ).trim()}
+                                >
+                                    {' '}
+                                    {work.public ? 'Public Repo' : 'Private Repo'}{' '}
+                                </span>
+                            </span>
+                        </li>
+                    ))}
+                </ul>
+            </GlassPanel>
+        </div>
+    );
+}

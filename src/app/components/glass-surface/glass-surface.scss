@@ -1,31 +1,52 @@
-:host {
+.lg.glass-surface {
+    --lg-bezel: 5px;
+    --lg-thickness: 12px;
+    --lg-brightness: 1;
+    --lg-shadow: none;
+    --lg-inner-shadow: none;
+
     position: absolute;
     inset: 0;
     z-index: -1;
     display: block;
     pointer-events: none;
     border-radius: inherit;
-    --liquid-bevel-width: 10px;
+    transform: none;
+    transition: none;
+
+    // Composite the optical pass only around the curved rim. The plateau
+    // exposes the original backdrop pixels, even on high-density displays.
+    box-sizing: border-box;
+    padding: var(--lg-bezel);
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+
+    &.lg--fallback {
+        // Keep the fallback clear too. Only Chromium supports SVG backdrop refraction.
+        --lg-backdrop-override: none;
+    }
+
+    .lg__tint {
+        display: none;
+    }
 }
 
-.refraction,
-.reflection {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
+// The filter samples the photograph or map where it reaches the panel edge.
+// Its hollow mask keeps text and the flat interior outside the optical pass.
+:is(.glass-panel, .glass-dialog) > .lg.glass-surface {
+    z-index: 4;
 }
 
-.refraction {
-    backdrop-filter: var(--glass-filter);
+@media (max-width: 700px) {
+    .lg.glass-surface {
+        --lg-bezel: 4px;
+        --lg-thickness: 9px;
+    }
 }
 
-:host(.wallpaper) .refraction {
-    background: var(--site-wallpaper, none) center / cover no-repeat fixed;
-    filter: var(--glass-filter);
-    backdrop-filter: none;
-}
-
-.reflection {
-    background-repeat: no-repeat;
-    background-size: 100% 100%;
+// Compact controls have less space between their edge and their label.
+:is(.bar-surface, .footbar, .help-dropdown, .context-menu, .image-thumb) > .lg.glass-surface,
+.glass-action[data-lens] > .lg.glass-surface {
+    --lg-bezel: 2px;
+    --lg-thickness: 5px;
 }

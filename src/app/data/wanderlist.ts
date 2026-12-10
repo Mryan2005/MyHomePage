@@ -13,7 +13,7 @@ export const WANDERLIST_DEFAULT_IMAGE = '/assets/images/wanderlist/unvisited-def
 // Demo 数据，不代表真实旅行记录；可直接替换、增删以下条目。
 // status: 'visited' = 已去过，'wishlist' = 想去。
 // image 支持远程图片 URL 或 /assets/images/... 本地路径。
-// 不填 image 时使用统一的旅行主题缺省图；图片加载失败也会回退到缺省图。
+// 未配置 image 的目的地显示为文字条目。照片加载失败时回退到旅行主题缺省图。
 export const WANDERLIST: readonly WanderlistPlace[] = [
     {
         id: 'shanghai',

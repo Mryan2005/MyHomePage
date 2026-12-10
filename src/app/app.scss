@@ -1,10 +1,9 @@
-@use "tailwindcss";
-
-:host {
+#root {
     width: 100% !important;
     height: 100% !important;
     min-height: 100dvh;
     display: block;
+    font-family: var(--default-font-family, ui-sans-serif, system-ui, sans-serif);
     position: relative;
     z-index: 1;
 }

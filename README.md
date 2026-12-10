@@ -1,8 +1,10 @@
 # MyhomeIndex
 
-本项目使用 Angular 21.2 和 [angular-liquid-glass 0.1.2](https://github.com/thiagopac/angular-liquid-glass)。开发与构建需要 Node.js 20.19+、22.12+ 或 24.x。
+本项目使用 React 19、React Router 和 Vite。开发与构建需要 Node.js 20.19+、22.12+ 或 24.x。
 
-各页面共用 `app-glass-surface`。组件使用库的 `LiquidGlassFilterService` 管理 SVG 滤镜，根据圆角形状生成平滑衰减的折射图和独立的反光图，将两种效果限制在边缘。玻璃中心透明，模糊为 `0px`。
+各页面共用 `GlassSurface` 组件，通过 [@vepando/liquid-glass-react](https://www.npmjs.com/package/@vepando/liquid-glass-react) 渲染边缘折射和反光。使用透明色和 `0px` 模糊。支持 SVG 背景滤镜的浏览器显示折射，其余浏览器显示透明边缘。
+
+导航、文件菜单、搜索框和弹窗共用控件层。Wanderlist 的可拖动分段选择器改编自 [LeonardSEO/liquid-glass-react](https://github.com/LeonardSEO/liquid-glass-react/tree/33d4674/registry/glass)，并保留了 [MIT 许可](src/app/components/controls/LICENSE)。
 
 ## Roadmap 配置
 
@@ -111,60 +113,25 @@ export const ROADMAP: RoadmapData = [
 ```
 
 卡片布局参考 [markdown-it-new 的 Roadmap cards](https://github.com/YohooSoft/markdown-it-new/tree/codex/neural-model-preview#roadmap-cards)，
-当前使用 Angular 模板渲染。
+当前使用 React 组件渲染。
 
-## Development server
-
-To start a local development server, run:
+## 开发与部署
 
 ```bash
-ng serve
+npm ci
+npm start
+npm test
+npm run build
+npm run preview
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+开发和预览服务器默认使用 3000 端口。生产构建写入 `dist/myhomeIndex/browser`，可部署到 Cloudflare Pages 或 Vercel。站点包含 `/home`、`/works`、`/travel`、`/now`、`/files` 和 `/contact`，静态托管需将页面路由回退到 `index.html`。
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+如需用 Node.js 提供服务端渲染：
 
 ```bash
-ng generate component component-name
+npm run build:ssr
+npm run serve:ssr:myhomeIndex
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+SSR 默认使用 4000 端口，可通过 `PORT` 环境变量修改。

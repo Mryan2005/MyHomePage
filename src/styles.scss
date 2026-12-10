@@ -1,4 +1,5 @@
 @use './app/app.scss';
+@use 'tailwindcss';
 
 :root {
     color-scheme: light;
@@ -9,9 +10,9 @@
     --liquid-glass: rgba(255, 255, 255, .26);
     --liquid-glass-strong: rgba(255, 255, 255, .48);
     --liquid-glass-soft: rgba(255, 255, 255, .14);
-    --liquid-stroke: rgba(255, 255, 255, .62);
+    --liquid-stroke: rgba(255, 255, 255, .12);
     --liquid-stroke-soft: rgba(255, 255, 255, .30);
-    --liquid-shadow: 0 24px 70px rgba(18, 35, 64, .22), 0 4px 16px rgba(18, 35, 64, .10);
+    --liquid-shadow: 0 1px 2px rgba(15, 34, 56, .10);
     --liquid-shadow-soft: 0 12px 32px rgba(18, 35, 64, .14);
     --liquid-radius: 28px;
 }

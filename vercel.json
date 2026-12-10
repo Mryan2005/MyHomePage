@@ -1,27 +1,7 @@
 {
-  "version": 2,
-  "redirects": [
-    {
-      "source": "/assets/(.*)",
-      "destination": "/browser/assets/$1",
-      "permanent": true
-    },
-    {
-      "source": "/(.*)\\.js",
-      "destination": "/browser/$1.js",
-      "permanent": true
-    },
-    {
-      "source": "/(.*)\\.css",
-      "destination": "/browser/$1.css",
-      "permanent": true
-    }
-  ],
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist/myhomeIndex/browser",
   "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/browser/index.html"
-    }
+    {"source": "/((?!assets/|favicon.ico).*)", "destination": "/index.html"}
   ]
-  
 }
