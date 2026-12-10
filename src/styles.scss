@@ -64,16 +64,20 @@ a {
 
 .reading-glass-position { position: relative; }
 .reading-glass-active { isolation: isolate; }
-#root .reading-glass-active,
-#root .reading-glass-active :where(:not(.reading-glass-layer, .reading-glass-layer *)) {
-    color: var(--reading-ink) !important;
-}
 .lg.reading-glass-layer {
     position: absolute;
     inset: 0;
     z-index: -1;
     pointer-events: none;
     border-radius: inherit;
+    opacity: 0;
+    transition: opacity 180ms ease-in-out;
+
+    &.is-visible {
+        opacity: 1;
+        @starting-style { opacity: 0; }
+    }
+
     --lg-shadow: none;
     --lg-inner-shadow: none;
     --lg-brightness: 1;
