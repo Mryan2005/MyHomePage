@@ -1,6 +1,6 @@
 import {GlassButton, GlassPanel} from '../controls/glass-controls';
 import {Link} from 'react-router-dom';
-import {avatarUrl, portraitUrl} from '../../config/avatar';
+import {avatarUrl} from '../../config/avatar';
 import {useSite} from '../../services/site-state';
 import './sub-introduce-myself-window.scss';
 
@@ -25,7 +25,6 @@ export function Home() {
         <div className="home-window">
             <GlassPanel className="profile-layout" aria-labelledby="profile-title">
                 <picture className="profile-media">
-                    <source media="(min-width: 701px)" srcSet={portraitUrl} />
                     <img className="profile-image" alt="个人图片" src={avatarUrl} />
                 </picture>
                 <section className="profile-content-panel">
