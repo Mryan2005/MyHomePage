@@ -144,7 +144,9 @@ export function Now() {
                                 </span>
                             </header>
                             <div className="meta-line" />
-                            <div className="body-text" dangerouslySetInnerHTML={{__html: selectedDiscussionBodyHtml}} />
+                            <div className="body-text">
+                                <div dangerouslySetInnerHTML={{__html: selectedDiscussionBodyHtml}} />
+                            </div>
                         </article>
                     </div>
                 ) : null}
