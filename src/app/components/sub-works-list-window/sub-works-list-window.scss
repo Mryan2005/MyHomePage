@@ -124,28 +124,6 @@
         color: rgba(0,0,0,.86);
 
         max-width: 25ch;
-
-        background-image:
-            linear-gradient(
-                rgba(37,99,235,.65),
-                rgba(37,99,235,.65)
-            );
-
-        background-repeat: no-repeat;
-
-        background-size: 0% 1.5px;
-
-        background-position: left bottom;
-
-    }
-
-    .issue-title:hover {
-
-        background-size: 100% 1.5px;
-
-        color: rgb(37,99,235);
-
-        cursor: pointer;
     }
 
     .status {
@@ -226,23 +204,32 @@
         box-shadow: var(--liquid-shadow);
     }
 
-    .issue-list { padding: 12px 22px; gap: 0; }
+    .issue-window {
+        width: min(32rem, 100%);
+        max-width: 100%;
+        height: auto;
+        max-height: 95%;
+    }
+
+    .issue-list { padding: 10px; gap: 5px; }
 
     .issue-row {
-        border: 0;
-        border-bottom: 1px solid rgba(27, 47, 69, .22);
-        border-radius: 0;
-        padding: 17px 2px;
+        position: relative;
+        flex-shrink: 0;
+        padding: 6px 12px;
+        border: 1px solid rgb(255 255 255 / .24);
+        border-radius: 12px;
         background: transparent;
         box-shadow: none;
     }
 
-    .issue-row:last-child { border-bottom-color: transparent; }
+    .issue-row > a { min-width: 0; box-shadow: none; }
+    .issue-row > a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+
     .issue-row:hover, .issue-row:focus-within {
-        transform: none;
         background: transparent;
         box-shadow: none;
-        border-bottom-color: currentColor;
+        border-color: rgb(255 255 255 / .44);
     }
 
     .issue-title { color: var(--liquid-ink); }

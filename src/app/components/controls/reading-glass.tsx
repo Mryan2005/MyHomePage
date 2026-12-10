@@ -20,7 +20,7 @@ function wallpaper() {
 
 // Sample the fixed, center/cover wallpaper beneath the block, then composite
 // the enclosing panels' solid fills and the reading glass tint in paint order.
-function readingColor(block: HTMLElement, image?: HTMLImageElement) {
+function readingColor(block: HTMLElement, tint: string, image?: HTMLImageElement) {
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 5;
     const ctx = canvas.getContext('2d');
@@ -41,7 +41,7 @@ function readingColor(block: HTMLElement, image?: HTMLImageElement) {
     for (let el: HTMLElement | null = block; el && el !== document.body; el = el.parentElement)
         layers.push(getComputedStyle(el).backgroundColor);
     layers.reverse().forEach(fill);
-    fill('rgba(255,255,255,.16)');
+    fill(tint);
     const pixels = ctx.getImageData(0, 0, 5, 5).data;
     const linear = (byte: number) => {
         const v = byte / 255;
@@ -57,6 +57,9 @@ function readingColor(block: HTMLElement, image?: HTMLImageElement) {
 export function ReadingGlass() {
     const [block, setBlock] = useState<HTMLElement | null>(null);
     const [blur, setBlur] = useState(0);
+    const compactLens = block?.matches(':is(.works-window, .contact-window) .issue-row');
+    const tint = compactLens ? 'transparent' : 'rgba(255,255,255,.16)';
+    const blurRatio = compactLens ? .05 : .02;
     useEffect(() => {
         const track = (event: PointerEvent) => {
             const node = event.type === 'pointerout' ? event.relatedTarget : event.target;
@@ -78,8 +81,8 @@ export function ReadingGlass() {
         const image = wallpaper();
         const update = () => {
             const {width, height} = block.getBoundingClientRect();
-            setBlur(Math.min(width, height) * .02);
-            block.style.setProperty('--reading-ink', readingColor(block, image));
+            setBlur(Math.min(width, height) * blurRatio);
+            block.style.setProperty('--reading-ink', readingColor(block, tint, image));
         };
         block.classList.add('reading-glass-active');
         if (getComputedStyle(block).position === 'static') block.classList.add('reading-glass-position');
@@ -95,9 +98,9 @@ export function ReadingGlass() {
             block.classList.remove('reading-glass-active', 'reading-glass-position');
             block.style.removeProperty('--reading-ink');
         };
-    }, [block]);
+    }, [block, tint, blurRatio]);
 
     return block && createPortal(<LiquidGlass render={<span />} className="reading-glass-layer"
-        {...clearOptics} variant="clear" bezel={4} thickness={9} blur={blur}
-        tint="rgba(255,255,255,.16)" aria-hidden="true" />, block);
+        {...clearOptics} profile={compactLens ? "circle" : clearOptics.profile} variant="clear" bezel={4} thickness={9} blur={blur}
+        tint={tint} aria-hidden="true" />, block);
 }

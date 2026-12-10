@@ -55,6 +55,7 @@
     }
 
     .profile-content-panel {
+        margin: clamp(4px, .6vw, 8px);
         overflow: hidden;
     }
 
@@ -84,6 +85,7 @@
     .profile-heading,
     .intro-text {
         margin: 0;
+        padding: 6px clamp(8px, 1vw, 14px);
     }
 
     .profile-kicker {
