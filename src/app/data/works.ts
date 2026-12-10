@@ -17,6 +17,11 @@ export const workslist: Work[] = [
         public: true
     },
     {
+        title: 'NAO 语音控制机器人',
+        url: 'https://github.com/RobotCourseGroup/NAO-Voice-Controlled-Robot',
+        public: true
+    },
+    {
         title: 'IsaacSimPlusROS2 研究手稿',
         url: 'https://isaacsimplusros2.mryan2005.top/',
         public: true
