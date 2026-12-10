@@ -79,6 +79,7 @@ a {
     --lg-brightness: 1;
 }
 
+.home-window :is(.profile-heading, .intro-text) > .reading-glass-layer,
 :is(.works-window, .contact-window) .issue-row > .reading-glass-layer {
     corner-shape: inherit;
     overflow: clip;

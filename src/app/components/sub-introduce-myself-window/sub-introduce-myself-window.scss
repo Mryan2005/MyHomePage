@@ -86,6 +86,8 @@
     .intro-text {
         margin: 0;
         padding: 6px clamp(8px, 1vw, 14px);
+        border-radius: clamp(18px, 2vw, 24px);
+        corner-shape: superellipse(1.4);
     }
 
     .profile-kicker {
