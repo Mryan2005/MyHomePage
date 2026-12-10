@@ -23,23 +23,33 @@
         min-width: 0;
         min-height: 0;
         overflow: hidden;
+        --text-radius: clamp(18px, 2vw, 24px);
+        --content-inset: clamp(12px, 1.4vw, 18px);
+        --frame-inset: clamp(4px, .6vw, 8px);
+        --panel-radius: calc(var(--text-radius) + var(--content-inset));
+        --liquid-surface-radius: calc(var(--panel-radius) + var(--frame-inset) + 1px);
+        padding: var(--frame-inset);
+        gap: var(--frame-inset);
         border: 1px solid var(--liquid-stroke);
-        --liquid-surface-radius: 30px;
-        border-radius: 30px;
+        border-radius: var(--liquid-surface-radius);
+        corner-shape: superellipse(1.4);
         box-shadow: var(--liquid-shadow);
         z-index: 0;
+    }
+
+    .profile-layout > .glass-surface {
+        corner-shape: inherit;
     }
 
     .profile-media,
     .profile-content-panel {
         position: relative;
         z-index: 2;
+        border-radius: var(--panel-radius);
+        corner-shape: inherit;
+        overflow: clip;
         min-width: 0;
         min-height: 0;
-    }
-
-    .profile-media {
-        border-right: 1px solid rgba(255, 255, 255, .40);
     }
 
     .profile-image {
@@ -50,13 +60,7 @@
         object-fit: cover;
         object-position: center;
         border: 0;
-        border-radius: 20px 8px 8px 20px;
         box-shadow: none;
-    }
-
-    .profile-content-panel {
-        margin: clamp(4px, .6vw, 8px);
-        overflow: hidden;
     }
 
     .content {
@@ -69,7 +73,7 @@
         height: 100%;
         min-width: 0;
         min-height: 0;
-        padding: clamp(24px, 3.2vw, 42px);
+        padding: var(--content-inset);
         overflow-x: hidden;
         overflow-y: auto;
         box-sizing: border-box;
@@ -86,7 +90,7 @@
     .intro-text {
         margin: 0;
         padding: 6px clamp(8px, 1vw, 14px);
-        border-radius: clamp(18px, 2vw, 24px);
+        border-radius: var(--text-radius);
         corner-shape: superellipse(1.4);
     }
 
@@ -170,27 +174,14 @@
             width: 100%;
             height: auto;
             overflow: visible;
-            --liquid-surface-radius: 24px;
-            border-radius: 24px;
         }
 
         .profile-media {
             height: clamp(220px, 44vh, 340px);
-            border-right: 0;
-            border-bottom: 1px solid rgba(255, 255, 255, .40);
-        }
-
-        .profile-image {
-            border-radius: 17px 17px 8px 8px;
-        }
-
-        .profile-content-panel {
-            overflow: visible;
         }
 
         .content {
             height: auto;
-            padding: 24px 18px 30px;
             overflow: visible;
             scrollbar-gutter: auto;
         }
