@@ -1,1 +1,1 @@
-export const avatarUrl = '/assets/images/avatar.png';
+export const avatarUrl = '/assets/images/avatar-home.webp';

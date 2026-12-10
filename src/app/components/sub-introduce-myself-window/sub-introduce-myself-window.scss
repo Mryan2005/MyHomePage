@@ -23,33 +23,23 @@
         min-width: 0;
         min-height: 0;
         overflow: hidden;
-        --text-radius: clamp(18px, 2vw, 24px);
-        --content-inset: clamp(12px, 1.4vw, 18px);
-        --frame-inset: clamp(4px, .6vw, 8px);
-        --panel-radius: calc(var(--text-radius) + var(--content-inset));
-        --liquid-surface-radius: calc(var(--panel-radius) + var(--frame-inset) + 1px);
-        padding: var(--frame-inset);
-        gap: var(--frame-inset);
         border: 1px solid var(--liquid-stroke);
-        border-radius: var(--liquid-surface-radius);
-        corner-shape: superellipse(1.4);
+        --liquid-surface-radius: 30px;
+        border-radius: 30px;
         box-shadow: var(--liquid-shadow);
         z-index: 0;
-    }
-
-    .profile-layout > .glass-surface {
-        corner-shape: inherit;
     }
 
     .profile-media,
     .profile-content-panel {
         position: relative;
         z-index: 2;
-        border-radius: var(--panel-radius);
-        corner-shape: inherit;
-        overflow: clip;
         min-width: 0;
         min-height: 0;
+    }
+
+    .profile-media {
+        border-right: 1px solid rgba(255, 255, 255, .40);
     }
 
     .profile-image {
@@ -60,7 +50,17 @@
         object-fit: cover;
         object-position: center;
         border: 0;
+        border-radius: 20px 8px 8px 20px;
         box-shadow: none;
+    }
+
+    .profile-content-panel {
+        --text-radius: clamp(18px, 2vw, 24px);
+        --content-inset: clamp(12px, 1.4vw, 18px);
+        border-radius: calc(var(--text-radius) + var(--content-inset));
+        corner-shape: superellipse(1.4);
+        margin: clamp(4px, .6vw, 8px);
+        overflow: hidden;
     }
 
     .content {
@@ -174,10 +174,22 @@
             width: 100%;
             height: auto;
             overflow: visible;
+            --liquid-surface-radius: 24px;
+            border-radius: 24px;
         }
 
         .profile-media {
             height: clamp(220px, 44vh, 340px);
+            border-right: 0;
+            border-bottom: 1px solid rgba(255, 255, 255, .40);
+        }
+
+        .profile-image {
+            border-radius: 17px 17px 8px 8px;
+        }
+
+        .profile-content-panel {
+            overflow: clip;
         }
 
         .content {
