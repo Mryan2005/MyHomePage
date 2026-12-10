@@ -51,7 +51,6 @@
     }
 
     .list-title {
-        color: #2e2d33;
         font-size: 18px;
         font-weight: 700;
         padding: 14px 8px 8px 8px;
@@ -59,7 +58,6 @@
     }
 
     .list-subtitle {
-        color: #2e2d33;
         font-size: 14px;
         font-weight: 400;
         padding: 8px 8px;
@@ -435,7 +433,8 @@
     }
 
     .list-title,
-    .list-subtitle,
+    .list-subtitle { color: var(--reading-ink, var(--liquid-ink)); }
+
     .detail-header h2,
     .issue-title,
     .body-text { color: var(--liquid-ink); }
