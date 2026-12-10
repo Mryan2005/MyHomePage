@@ -78,3 +78,8 @@ a {
     --lg-inner-shadow: none;
     --lg-brightness: 1;
 }
+
+:is(.works-window, .contact-window) .issue-row > .reading-glass-layer {
+    corner-shape: inherit;
+    overflow: clip;
+}
