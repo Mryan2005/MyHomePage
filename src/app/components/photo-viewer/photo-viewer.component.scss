@@ -61,8 +61,7 @@
       z-index: 0;
       --liquid-surface-radius: 50%;
       box-shadow: 0 10px 26px rgba(4, 18, 38, .22), inset 0 1px 0 rgba(255, 255, 255, .68);
-      transition: transform .2s ease, background .2s ease;
     }
 
-    .close-btn:hover { transform: scale(1.06); background: rgba(255, 255, 255, .34); }
+    .close-btn:hover { background: rgba(255, 255, 255, .34); }
 }

@@ -8,7 +8,6 @@
     overflow: hidden;
     border-radius: 20px;
     box-shadow: var(--liquid-shadow);
-    animation: travel-window-slide-in .5s ease-out;
 
     iframe {
         display: block;
@@ -18,16 +17,6 @@
         border-radius: 15px;
     }
 
-    @keyframes travel-window-slide-in {
-        from {
-            opacity: 0;
-            transform: translateY(30px) scale(.96);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-        }
-    }
 }
 
 // Keep the map mounted so closing the destination list restores its camera.

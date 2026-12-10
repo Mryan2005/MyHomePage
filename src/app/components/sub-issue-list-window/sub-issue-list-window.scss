@@ -13,7 +13,6 @@
 
         overflow: hidden;
 
-        animation: now-window-slide-in .5s ease-out;
     }
 
     .status-window {
@@ -136,11 +135,9 @@
         align-items: center;
         gap: 12px;
         cursor: pointer;
-        transition: background .2s ease, border-color .2s ease, transform .2s ease;
     }
 
     .issue-row:hover {
-        transform: translateY(-2px);
         border-color: rgba(216, 190, 139, .5);
     }
 
@@ -368,12 +365,10 @@
         text-decoration: none;
         font-size: 15px;
         font-weight: 600;
-        transition: filter .2s ease, transform .2s ease;
     }
 
     .target-btn:hover {
         filter: brightness(1.05);
-        transform: translateY(-1px);
     }
 
     .loading,
@@ -389,16 +384,6 @@
         color: rgb(252, 157, 157);
     }
 
-    @keyframes now-window-slide-in {
-        from {
-            opacity: 0;
-            transform: translateY(30px) scale(.96);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0) scale(1);
-        }
-    }
 
     @media (max-width: 1200px) {
         .status-layout {

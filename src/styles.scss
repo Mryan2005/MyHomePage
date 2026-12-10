@@ -60,3 +60,27 @@ a {
         transition-duration: .01ms !important;
     }
 }
+
+// Keep the reading surface local to the text under the pointer.
+@media (hover: hover) {
+    #root :is(
+        .profile-heading, .intro-text, .issue-row, .body-text, .detail-header,
+        .finder-search, .sidebar-item, .file-item, .list-row, .context-menu-item,
+        .glass-segmented__item,
+        .wanderlist-header hgroup, .destination-card, .about-modal-body
+    ):hover:not(:disabled):not(.disabled) {
+        background-color: rgb(250 252 255 / 84%);
+    }
+
+    #root .bar-content[data-hovering]:has(.barItemBox:hover) .nav-drop {
+        background-color: rgb(250 252 255 / 84%);
+    }
+
+    #root .issue-row:hover .issue-title {
+        color: #123e73;
+    }
+
+    #root .footbar a:hover {
+        background-color: rgb(16 31 51 / 86%);
+    }
+}

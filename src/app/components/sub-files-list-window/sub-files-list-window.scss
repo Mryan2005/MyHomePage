@@ -11,7 +11,6 @@
 
         overflow: hidden;
 
-        animation: files-window-slide-in .5s ease-out;
     }
 
     /* ===== macOS Finder 窗口 ===== */
@@ -131,7 +130,6 @@
         justify-content: center;
         cursor: pointer;
         outline: none;
-        transition: background .15s;
     }
 
     .tool-btn:hover {
@@ -153,7 +151,6 @@
         border: 1px solid transparent;
         border-radius: 7px;
         color: #8e8e93;
-        transition: border-color .15s, box-shadow .15s, background .15s;
     }
 
     .finder-search:focus-within {
@@ -505,21 +502,6 @@
         background-clip: padding-box;
     }
 
-    @keyframes files-window-slide-in {
-        from {
-            opacity: 0;
-            transform:
-                translateY(30px)
-                scale(.96);
-        }
-
-        to {
-            opacity: 1;
-            transform:
-                translateY(0)
-                scale(1);
-        }
-    }
 
     /* Liquid Glass Finder */
     .issue-window {
