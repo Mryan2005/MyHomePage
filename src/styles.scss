@@ -61,11 +61,6 @@ a {
     }
 }
 
-@media (hover: hover) {
-    #root .bar-content[data-hovering]:has(.barItemBox:hover) .nav-drop {
-        background-color: rgb(250 252 255 / 84%);
-    }
-}
 
 .reading-glass-position { position: relative; }
 .reading-glass-active { isolation: isolate; }

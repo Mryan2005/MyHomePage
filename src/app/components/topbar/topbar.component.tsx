@@ -4,6 +4,7 @@ import {useLocation, useNavigate} from 'react-router-dom';
 import {useSite} from '../../services/site-state';
 import {closeOnDialogBackdrop} from '../dialog';
 import {useIsoLayoutEffect} from '../controls/glass-spring';
+import {dropletReflection} from '../controls/lens-optics';
 import {GlassSurface} from '../glass-surface/glass-surface';
 import {Roadmap} from '../roadmap/roadmap';
 import {Wanderlist} from '../wanderlist/wanderlist';
@@ -272,9 +273,9 @@ export function Topbar() {
                         className="nav-drop"
                         aria-hidden="true"
                         hidden={!drop}
-                        style={drop && {width: drop.width, transform: `translateX(calc(var(--nav-pointer-x, ${drop.left + drop.width / 2}px) - 50%))`}}
+                        style={drop && {boxShadow: dropletReflection, width: drop.width, transform: `translateX(calc(var(--nav-pointer-x, ${drop.left + drop.width / 2}px) - 50%))`}}
                     >
-                        <GlassSurface variant="lens" />
+                        <GlassSurface variant="lens" droplet />
                     </span>
                     {pages.map((page) => (
                         <GlassButton
