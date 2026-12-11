@@ -273,6 +273,8 @@
     }
 
     .bar-content[data-hovering] .nav-drop {
+        // Let the masked rim refract the navigation labels beneath it.
+        z-index: 1;
         transition-property: scale;
         scale: 1 1;
     }
