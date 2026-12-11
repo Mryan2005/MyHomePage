@@ -57,6 +57,11 @@ export const contactslist: Contact[] = [
         valid: true
     },
     {
+        title: 'Bluesky: @mryan2005.top',
+        url: 'https://bsky.app/profile/mryan2005.top',
+        valid: true
+    },
+    {
         title: 'ORCID: 0009-0001-1431-9309',
         url: 'https://orcid.org/0009-0001-1431-9309',
         valid: true
