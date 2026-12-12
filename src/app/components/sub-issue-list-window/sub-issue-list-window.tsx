@@ -4,6 +4,8 @@ import MarkdownIt from '@mryan2005/markdown-it-new';
 import type {GithubDiscussion} from '../../interfaces/github-discussion';
 import {fetchJson, filterDiscussions, getDiscussions, getStatus, getTimeAgo} from '../../services/discussions';
 import {useSite} from '../../services/site-state';
+import snapshot from '../../../assets/discussions.json';
+import {lastUpdated as snapshotDate} from '../../../assets/update-time.json';
 import './sub-issue-list-window.scss';
 
 const markdown = new MarkdownIt({iframe: true, taskLists: true});
@@ -19,15 +21,15 @@ function formatDate(isoDate: string) {
 
 export function Now() {
     const {showPause, showDone} = useSite();
-    const [allDiscussions, setAllDiscussions] = useState<GithubDiscussion[]>([]);
+    const [allDiscussions, setAllDiscussions] = useState<GithubDiscussion[]>(snapshot);
     const [selected, selectDiscussion] = useState<GithubDiscussion>();
-    const [lastUpdated, setLastUpdated] = useState('');
-    const [error, setError] = useState('');
-    const [loading, setLoading] = useState(true);
+    const [lastUpdated, setLastUpdated] = useState(snapshotDate.slice(0, 10));
+    const [live, setLive] = useState(false);
 
     useEffect(() => {
         const controller = new AbortController();
         const {signal} = controller;
+        setLive(true);
         async function load() {
             try {
                 const discussions = await getDiscussions(signal);
@@ -40,9 +42,7 @@ export function Now() {
                     // The update time is optional.
                 }
             } catch {
-                if (!signal.aborted) setError('加载失败');
-            } finally {
-                if (!signal.aborted) setLoading(false);
+                // The build already includes the latest published snapshot.
             }
         }
         void load();
@@ -66,16 +66,10 @@ export function Now() {
     return (
         <div className="now-window">
             <GlassPanel aria-label="近况" className="status-window">
-                {loading ? <div className="loading">Loading...</div> : null}
-
-                {error ? <div className="error">{error}</div> : null}
-
-                {!loading && !error && allDiscussions.length === 0 ? <div className="empty">No Task found</div> : null}
-
-                {!loading && !error && allDiscussions.length ? (
+                {allDiscussions.length === 0 ? <div className="empty">No Task found</div> : (
                     <div className="status-layout">
                         <aside aria-label="任务列表" className="list-panel">
-                            <div className="list-title">
+                            <h1 className="list-title">
                                 {' 夜桜閑客最近过得怎么样了？ '}
                                 {lastUpdated ? (
                                     <span className="update-time">
@@ -84,7 +78,7 @@ export function Now() {
                                         {'）'}
                                     </span>
                                 ) : null}
-                            </div>
+                            </h1>
                             <div className="list-divider" />
                             <p className="list-subtitle">
                                 如果你是一位一年没见的朋友，我和你喝咖啡，该和你说些什么好呢？
@@ -101,7 +95,11 @@ export function Now() {
                                     >
                                         <div className="row-main">
                                             <div className="issue-title">{discussion.title}</div>
-                                            <div className="issue-time">{getTimeAgo(discussion.createdAt)}</div>
+                                            <div className="issue-time">
+                                                <time dateTime={discussion.createdAt}>
+                                                    {live ? getTimeAgo(discussion.createdAt) : discussion.createdAt.slice(0, 10)}
+                                                </time>
+                                            </div>
                                         </div>
                                         <span
                                             className={(
@@ -149,7 +147,7 @@ export function Now() {
                             </div>
                         </article>
                     </div>
-                ) : null}
+                )}
             </GlassPanel>
         </div>
     );

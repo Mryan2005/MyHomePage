@@ -1,0 +1,148 @@
+// Keep the button reachable when the navigation scrolls horizontally.
+#topbar:has(.home-notification) .bar-content {
+    right: 54px;
+}
+
+.home-notification {
+    position: absolute;
+    right: 16px;
+    bottom: 4px;
+
+    .notification-trigger,
+    .notification-close {
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        color: inherit;
+    }
+
+    .notification-trigger {
+        width: 36px;
+        height: 36px;
+
+        &:hover,
+        &[aria-expanded="true"] {
+            box-shadow: inset 0 1px 1px rgb(255 255 255 / 60%), inset 0 -1px 1px #10213a38;
+        }
+    }
+
+    .notification-card {
+        position: absolute;
+        top: calc(100% + 15px);
+        right: 0;
+        width: min(350px, 100vw - 32px);
+        display: grid;
+        grid-template-columns: 50px 1fr 26px;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 10px 14px 15px;
+        border-radius: 25px;
+        border: 1px solid var(--liquid-stroke-soft);
+        box-shadow: inset 0 1px 1px #fff7, inset 0 -1px 1px #10213a22, 0 5px 18px #10213a24;
+        color: inherit;
+        font-size: 14px;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+        transition: opacity 150ms, transform 250ms cubic-bezier(.2, .85, .28, 1), display 250ms allow-discrete;
+
+        &[hidden] {
+            display: none;
+            opacity: 0;
+            transform: translateX(24px);
+            pointer-events: none;
+        }
+
+        @starting-style {
+            opacity: 0;
+            transform: translateX(55px);
+        }
+
+        > .lg.glass-surface {
+            --lg-bezel: 3px;
+            --lg-thickness: 7px;
+        }
+
+        strong {
+            display: block;
+            margin-bottom: 2px;
+            font-size: 15px;
+            font-weight: 650;
+        }
+
+        p {
+            margin: 0;
+            font-weight: 500;
+            white-space: pre-line;
+            max-height: 50dvh;
+            overflow: auto;
+        }
+    }
+
+    .notification-avatar {
+        position: relative;
+
+        img {
+            border-radius: 50%;
+            box-shadow: 0 0 0 1px #fff8;
+        }
+
+        // Small Messages badge on the portrait.
+        &::before,
+        &::after {
+            content: '';
+            position: absolute;
+        }
+
+        &::before {
+            bottom: -1px;
+            right: -1px;
+            width: 18px;
+            height: 18px;
+            border-radius: 5px;
+            background: linear-gradient(#75f483, #0abb42);
+            box-shadow: inset 0 1px 1px #fffb, 0 1px 2px #0003;
+        }
+
+        &::after {
+            right: 2px;
+            bottom: 2px;
+            width: 12px;
+            height: 11px;
+            background: white;
+            clip-path: path('M6 0C14 0 14 9 6 9L2 11 3 8.5C-2 6 0 0 6 0');
+        }
+    }
+
+    .notification-close {
+        align-self: start;
+        width: 26px;
+        height: 26px;
+        border: 1px solid var(--liquid-stroke-soft);
+        box-shadow: inset 0 1px 1px #fff5, 0 1px 3px #10213a1f;
+        font-size: 18px;
+        line-height: 1;
+    }
+}
+
+@media (max-width: 720px) {
+    #topbar:has(.home-notification) .bar-content {
+        right: 48px;
+        padding-inline: 4px;
+
+        .barItemBox {
+            margin-inline: 0;
+            padding-inline: clamp(4px, 7vw - 23px, 9px);
+        }
+
+        .bar_right { padding: 0; }
+    }
+
+    .home-notification {
+        right: 10px;
+
+        .notification-card {
+            width: min(350px, 100vw - 20px);
+            gap: 8px;
+        }
+    }
+}

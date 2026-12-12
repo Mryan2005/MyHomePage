@@ -6,6 +6,7 @@ export function Contact() {
     return (
         <div className="contact-window">
             <GlassPanel aria-label="Contact" className="issue-window">
+                <h1 className="sr-only">联系 Mryan2005（夜桜閑客）</h1>
                 <ul role="list" className="issue-list">
                     {contacts.map((contact) => (
                         <li key={contact.url} className="issue-row">

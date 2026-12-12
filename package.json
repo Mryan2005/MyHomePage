@@ -3,12 +3,13 @@
   "version": "0.0.0",
   "scripts": {
     "start": "vite --host 0.0.0.0",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && vite build --ssr src/server.tsx --outDir dist/myhomeIndex/server && node dist/myhomeIndex/server/server.mjs --prerender",
     "preview": "vite preview --host 0.0.0.0",
-    "build:ssr": "npm run build && vite build --ssr src/server.tsx --outDir dist/myhomeIndex/server",
+    "build:ssr": "npm run build",
     "serve:ssr:myhomeIndex": "node dist/myhomeIndex/server/server.mjs",
     "watch": "vite build --watch",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:seo": "node scripts/check-prerender.mjs"
   },
   "private": true,
   "dependencies": {

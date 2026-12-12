@@ -1,8 +1,14 @@
+import {useEffect, useState} from 'react';
 import {GlassLink} from '../controls/glass-controls';
 import {GlassSurface} from '../glass-surface/glass-surface';
 import './footbar.scss';
 
-export function Footbar() {
+export function Footbar({hostname, renderedHost}: {hostname: string; renderedHost?: string}) {
+    // On mirrors, only update the footer while lazy pages are still hydrating.
+    const [host, setHost] = useState(renderedHost ?? hostname);
+    useEffect(() => setHost(hostname), [hostname]);
+    if (host === 'index.mryan2005.top') return null;
+
     return (
         <footer className="footbar">
             <GlassSurface />

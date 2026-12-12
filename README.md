@@ -122,10 +122,20 @@ npm ci
 npm start
 npm test
 npm run build
+npm run test:seo
 npm run preview
 ```
 
-开发和预览服务器默认使用 3000 端口。生产构建写入 `dist/myhomeIndex/browser`，可部署到 Cloudflare Pages 或 Vercel。站点包含 `/home`、`/works`、`/travel`、`/now`、`/files` 和 `/contact`，静态托管需将页面路由回退到 `index.html`。
+开发和预览服务器默认使用 3000 端口。生产构建写入 `dist/myhomeIndex/browser`，可部署到 Cloudflare Pages 或 Vercel。托管时需要让 `/works` 等路径匹配对应的 `works.html` 文件。将全部请求重写到 `index.html` 会让爬虫在每个地址都读到首页。
+
+### 搜索引擎抓取
+
+`npm run build` 预渲染 `/home`、`/works`、`/travel`、`/now`、`/files` 和 `/contact`，并生成 `robots.txt`、`sitemap.xml`。根路径与 `/home` 共用首页 HTML，规范地址为 `/home`。
+
+- 在 [pages.ts](src/app/config/pages.ts) 设置正式域名、标题和摘要。导航、规范链接、分享信息和站点地图共用这份配置。
+- [page-metadata.tsx](src/app/page-metadata.tsx) 为首页生成个人资料结构化数据，为作品页列出公开项目。
+- 近况页使用构建时的 `src/assets/discussions.json` 快照，浏览器加载后再刷新。关闭 JavaScript 时，文件页会列出未标记为私有的文件链接。
+- 构建后运行 `npm run test:seo`，可在不执行页面脚本的情况下检查 HTML 正文、链接、元数据和站点地图。
 
 如需用 Node.js 提供服务端渲染：
 

@@ -25,7 +25,7 @@ export function Home() {
         <div className="home-window">
             <GlassPanel className="profile-layout" aria-labelledby="profile-title">
                 <picture className="profile-media">
-                    <img className="profile-image" alt="个人图片" src={avatarUrl} />
+                    <img className="profile-image" alt="Mryan2005（夜桜閑客）的头像" src={avatarUrl} />
                 </picture>
                 <section className="profile-content-panel">
                     <article className="content" lang="zh-CN">
@@ -710,7 +710,7 @@ export function Home() {
                         </div>
                         <p className="intro-text">{' 我的项目经历嘛，我单开了一个页面，感兴趣的话可以点进去看看。 '}</p>
                         <p className="intro-text">
-                            <Link className="glass-action portal-link" to="/works">
+                            <Link className="glass-action portal-link" to="/works" aria-label="传送门，查看我的代表项目">
                                 传送门
                             </Link>
                         </p>

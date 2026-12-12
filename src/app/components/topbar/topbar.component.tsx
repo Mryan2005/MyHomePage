@@ -1,11 +1,13 @@
 import {GlassButton, GlassDialog, GlassLink, GlassMenu} from '../controls/glass-controls';
 import {useEffect, useRef, useState, type MouseEvent, type ReactNode} from 'react';
-import {useLocation, useNavigate} from 'react-router-dom';
+import {Link, useLocation} from 'react-router-dom';
 import {useSite} from '../../services/site-state';
+import {pages} from '../../config/pages';
 import {closeOnDialogBackdrop} from '../dialog';
 import {useIsoLayoutEffect} from '../controls/glass-spring';
 import {dropletReflection} from '../controls/lens-optics';
 import {GlassSurface} from '../glass-surface/glass-surface';
+import {HomeNotification} from './home-notification';
 import {Roadmap} from '../roadmap/roadmap';
 import {Wanderlist} from '../wanderlist/wanderlist';
 import './topbar.component.scss';
@@ -14,15 +16,6 @@ interface AboutPage {
     title: string;
     body: ReactNode;
 }
-
-const pages = [
-    {path: 'home', label: 'Home', id: 'barTitleBox'},
-    {path: 'works', label: 'Works', id: 'barWorksBox'},
-    {path: 'travel', label: 'Travel', id: 'barTravelBox'},
-    {path: 'now', label: 'Now', id: 'barStatusBox'},
-    {path: 'files', label: 'Files', id: 'barFilesBox'},
-    {path: 'contact', label: 'Contact', id: 'barContactBox'},
-];
 
 const aboutPages: Record<string, AboutPage> = {
     home: {
@@ -96,7 +89,6 @@ const aboutPages: Record<string, AboutPage> = {
 
 export function Topbar() {
     const {pathname, search, hash} = useLocation();
-    const navigate = useNavigate();
     const {
         showPause,
         setShowPause,
@@ -132,7 +124,7 @@ export function Topbar() {
         if (typeof ResizeObserver === 'undefined') return;
         const observer = new ResizeObserver(measure);
         observer.observe(nav);
-        nav.querySelectorAll('button').forEach(button => observer.observe(button));
+        nav.querySelectorAll('.barItemBox').forEach(item => observer.observe(item));
         return () => observer.disconnect();
     }, [currentPage]);
 
@@ -176,10 +168,10 @@ export function Topbar() {
         }
     }
 
-    function navigateTo(page: string) {
+    function onPageClick(event: MouseEvent<HTMLAnchorElement>) {
         setShowHelpMenu(false);
-        const target = '/' + page;
-        if (pathname + search + hash !== target) navigate(target);
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+        if (pathname + search + hash === event.currentTarget.getAttribute('href')) event.preventDefault();
     }
 
     function onPingClick(event: MouseEvent) {
@@ -247,7 +239,7 @@ export function Topbar() {
         );
 
     return (
-        <div className="topbar">
+        <div className="topbar" data-nosnippet="">
             <header id="topbar">
                 <div className="bar-surface">
                     <GlassSurface />
@@ -278,16 +270,16 @@ export function Topbar() {
                         <GlassSurface variant="lens" droplet />
                     </span>
                     {pages.map((page) => (
-                        <GlassButton
+                        <Link
                             key={page.path}
-                            className="barItemBox"
-                            type="button"
+                            className="glass-action barItemBox"
+                            to={'/' + page.path}
                             id={page.id}
                             aria-current={currentPage === page.path ? 'page' : undefined}
-                            onClick={() => navigateTo(page.path)}
+                            onClick={onPageClick}
                         >
                             <span className={page.path === 'home' ? 'bar_title bar_p' : 'bar_p'}>{page.label}</span>
-                        </GlassButton>
+                        </Link>
                     ))}
                     <GlassButton
                         className={showHelpMenu ? 'barItemBox help-button menu-open' : 'barItemBox help-button'}
@@ -362,6 +354,7 @@ export function Topbar() {
                         </>
                     )}
                 </nav>
+                <HomeNotification />
                 {showHelpMenu && (
                     <GlassMenu
                         id="help-actions"
@@ -382,7 +375,7 @@ export function Topbar() {
                     </GlassMenu>
                 )}
             </header>
-            <Wanderlist visible={isTravelPage && wanderlistOpen} onClose={() => setWanderlistOpen(false)} />
+            {isTravelPage && wanderlistOpen && <Wanderlist visible onClose={() => setWanderlistOpen(false)} />}
             <GlassDialog
                 className="about-modal roadmap-modal"
                 id="roadmap-modal"
@@ -405,7 +398,7 @@ export function Topbar() {
                 </header>
                 <div className="about-modal-body">
                     <p id="roadmap-description">按年份与月份记录接下来要做的事情。</p>
-                    <Roadmap />
+                    {isTaskPage && <Roadmap />}
                 </div>
             </GlassDialog>
             <GlassDialog

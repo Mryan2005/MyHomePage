@@ -7,6 +7,6 @@ export default defineConfig(({isSsrBuild}) => ({
     publicDir: isSsrBuild ? false : 'public',
     server: {port: 3000},
     preview: {port: 3000},
-    build: {outDir: 'dist/myhomeIndex/browser'},
+    build: {outDir: 'dist/myhomeIndex/browser', cssCodeSplit: false},
     test: {environment: 'jsdom'},
 }));

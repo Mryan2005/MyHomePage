@@ -6,13 +6,18 @@ import './styles.scss';
 const container = document.getElementById('root');
 if (!container) throw new Error('Missing root element');
 
+const renderedHost = container.dataset.ssr;
 const app = (
     <BrowserRouter>
-        <App hostname={window.location.hostname} />
+        <App hostname={window.location.hostname} renderedHost={renderedHost} />
     </BrowserRouter>
 );
 
-if (container.hasAttribute('data-ssr')) {
+if (renderedHost) {
+    // Static hosts serve the pre-rendered Home page at both / and /home.
+    const {pathname, search, hash} = window.location;
+    const path = pathname === '/' || pathname === '/index.html' ? '/home' : pathname.replace(/\.html$/, '');
+    if (path !== pathname) window.history.replaceState(window.history.state, '', path + search + hash);
     hydrateRoot(container, app);
 } else {
     createRoot(container).render(app);

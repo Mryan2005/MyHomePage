@@ -6,6 +6,7 @@ export function Works() {
     return (
         <div className="works-window">
             <GlassPanel aria-label="Works" className="issue-window">
+                <h1 className="sr-only">Mryan2005 的个人代表项目与开源作品</h1>
                 <ul role="list" className="issue-list">
                     {works.map((work) => (
                         <li key={work.url} className="issue-row">

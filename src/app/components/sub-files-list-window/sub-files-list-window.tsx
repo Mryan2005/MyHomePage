@@ -175,6 +175,22 @@ export function Files() {
 
     return (
         <div className="files-window">
+            <h1 className="sr-only">Mryan2005 的共享文件与学习资料</h1>
+            <noscript className="public-files">
+                {Object.entries(fileslist).map(([group, dirs]) =>
+                    Object.entries(dirs).map(([dir, entries]) => {
+                        const links = Object.entries(entries).filter(([, file]) => !file.isPrivate && file.url);
+                        return links.length ? (
+                            <section key={group + '/' + dir}>
+                                <h2>{group} · {dir}</h2>
+                                <ul>
+                                    {links.map(([name, file]) => <li key={name}><a href={file.url}>{name}</a></li>)}
+                                </ul>
+                            </section>
+                        ) : null;
+                    })
+                )}
+            </noscript>
             <GlassPanel aria-label="共享文件" className="issue-window finder-window">
                 <header className="finder-titlebar">
                     <div className="traffic-lights">

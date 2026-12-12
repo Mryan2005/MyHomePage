@@ -5,6 +5,10 @@ import {App} from './app';
 import {PhotoViewer} from './components/photo-viewer/photo-viewer.component';
 import type {GithubDiscussion} from './interfaces/github-discussion';
 
+vi.mock('./config/home-notification', () => ({
+    homeNotification: {sender: '夜桜閑客', message: '新消息', avatar: '/test.webp'},
+}));
+
 function renderPage(path: string, hostname = 'localhost') {
     return render(
         <MemoryRouter initialEntries={[path]}>
@@ -39,6 +43,37 @@ afterEach(() => {
 });
 
 describe('homepage routing', () => {
+    it('keeps search metadata in sync when navigating without a reload', () => {
+        renderPage('/home');
+        const canonical = () => document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href;
+        expect(canonical()).toBe('https://index.mryan2005.top/home');
+        const homeTitle = document.title;
+        fireEvent.click(screen.getByRole('link', {name: 'Works'}));
+        expect(document.title).not.toBe(homeTitle);
+        expect(canonical()).toBe('https://index.mryan2005.top/works');
+        expect(document.head.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
+        const schema = JSON.parse(document.querySelector('script[type="application/ld+json"]')!.textContent!);
+        expect(schema.url).toBe(canonical());
+        expect(schema.mainEntity['@type']).toBe('ItemList');
+    });
+
+    it('shows a new message once on Home and keeps it available from the topbar', () => {
+        localStorage.setItem('home.lastNotification', '旧消息');
+        const firstVisit = renderPage('/works');
+        const trigger = () => screen.getByRole('button', {name: '主页消息'});
+        expect(trigger().getAttribute('aria-expanded')).toBe('false');
+        fireEvent.click(screen.getByRole('link', {name: 'Home'}));
+        expect(screen.getByRole('status').textContent).toContain('新消息');
+        firstVisit.unmount();
+
+        renderPage('/home');
+        expect(trigger().getAttribute('aria-expanded')).toBe('false');
+        fireEvent.click(trigger());
+        expect(screen.getByRole('status').textContent).toContain('新消息');
+        fireEvent.keyDown(document, {key: 'Escape'});
+        expect(trigger().getAttribute('aria-expanded')).toBe('false');
+    });
+
     it('renders the clear glass material without blur or tint', () => {
         const {container} = renderPage('/home');
         const glass = container.querySelector<HTMLElement>('.profile-layout .lg--clear');
@@ -48,7 +83,7 @@ describe('homepage routing', () => {
     it.each(['/', '/help', '/unknown'])('redirects %s to Home', async (path) => {
         renderPage(path);
         expect(await screen.findByRole('heading', {name: '曾经有一个人'})).toBeTruthy();
-        expect(screen.getByRole('button', {name: 'Home'}).getAttribute('aria-current')).toBe('page');
+        expect(screen.getByRole('link', {name: 'Home'}).getAttribute('aria-current')).toBe('page');
     });
 
     it('shows the contact link and navigates to the embedded map', () => {
@@ -56,7 +91,11 @@ describe('homepage routing', () => {
         expect(screen.getByRole('link', {name: 'ChatGPT: mryan2005'}).getAttribute('href')).toBe(
             'https://chatgpt.com/u/mryan2005',
         );
-        fireEvent.click(screen.getByRole('button', {name: 'Travel'}));
+        const navigation = screen.getByRole('navigation', {name: 'Main navigation'});
+        expect(Array.from(navigation.querySelectorAll('a'), link => link.getAttribute('href'))).toEqual([
+            '/home', '/works', '/travel', '/now', '/files', '/contact',
+        ]);
+        fireEvent.click(screen.getByRole('link', {name: 'Travel'}));
         expect(screen.getByTitle('Travel').getAttribute('src')).toBe(
             'https://where-have-i-been-in-my-life.mryan2005.top/',
         );

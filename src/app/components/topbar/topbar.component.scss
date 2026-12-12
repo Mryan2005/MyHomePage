@@ -39,13 +39,15 @@
 
     .bar-content::-webkit-scrollbar { display: none; }
 
-    .bar-content button {
+    .bar-content .barItemBox {
+        position: relative;
         cursor: pointer;
         white-space: nowrap;
         color: inherit;
+        text-decoration: none;
     }
 
-    .bar-content button:focus-visible {
+    .bar-content .barItemBox:focus-visible {
         outline: 2px solid var(--liquid-blue);
         outline-offset: -2px;
     }
@@ -279,12 +281,8 @@
         scale: 1 1;
     }
 
-    .bar-content[data-hovering]:has(button:active) .nav-drop {
+    .bar-content[data-hovering]:has(.barItemBox:active) .nav-drop {
         scale: 1 .92;
-    }
-
-    .bar-content .barItemBox {
-        position: relative;
     }
 
     .bar-content .barItemBox:hover {

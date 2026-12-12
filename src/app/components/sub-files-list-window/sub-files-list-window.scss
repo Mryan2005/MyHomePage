@@ -13,6 +13,20 @@
 
     }
 
+    @media (scripting: none) {
+        .public-files {
+            display: block;
+            max-height: 100%;
+            overflow: auto;
+            padding: 0 24px 24px;
+            line-height: 1.8;
+
+            h2 { margin-top: 1em; font-weight: 650; }
+            a { text-decoration: underline; }
+        }
+        .issue-window.finder-window { display: none; }
+    }
+
     /* ===== macOS Finder 窗口 ===== */
     .issue-window {
         z-index: 0;

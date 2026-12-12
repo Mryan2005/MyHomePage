@@ -1,7 +1,5 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": "dist/myhomeIndex/browser",
-  "rewrites": [
-    {"source": "/((?!assets/|favicon.ico).*)", "destination": "/index.html"}
-  ]
+  "cleanUrls": true
 }

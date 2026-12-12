@@ -12,10 +12,13 @@ import {Travel} from './components/sub-travelling-window/sub-travelling-window';
 import {Works} from './components/sub-works-list-window/sub-works-list-window';
 import {Topbar} from './components/topbar/topbar.component';
 import {SiteProvider, useSite} from './services/site-state';
+import {findPage, pages} from './config/pages';
+import {PageMetadata} from './page-metadata';
 
 const Now = lazy(() =>
     import('./components/sub-issue-list-window/sub-issue-list-window').then((module) => ({default: module.Now})),
 );
+const components = {home: Home, works: Works, travel: Travel, now: Now, files: Files, contact: Contact};
 
 function PhotoOverlay() {
     const {photo, closePhoto} = useSite();
@@ -26,26 +29,29 @@ function PhotoOverlay() {
     return photo ? <PhotoViewer key={photo.imageUrl} {...photo} onClose={closePhoto} /> : null;
 }
 
-export function App({hostname}: {hostname: string}) {
+export function App({hostname, renderedHost}: {hostname: string; renderedHost?: string}) {
+    const page = findPage(useLocation().pathname);
     return (
         <SiteProvider>
+            {page && <PageMetadata page={page} />}
             <Topbar />
             <main className="main">
                 <Suspense fallback={null}>
                     <Routes>
-                        <Route caseSensitive path="/home" element={<Home />} />
-                        <Route caseSensitive path="/works" element={<Works />} />
-                        <Route caseSensitive path="/travel" element={<Travel />} />
-                        <Route caseSensitive path="/now" element={<Now />} />
-                        <Route caseSensitive path="/files" element={<Files />} />
-                        <Route caseSensitive path="/contact" element={<Contact />} />
+                        {pages.map(({path}) => (
+                            <Route key={path} caseSensitive path={'/' + path} Component={components[path]} />
+                        ))}
                         <Route path="*" element={<Navigate to="/home" replace />} />
                     </Routes>
                 </Suspense>
-                {hostname !== 'index.mryan2005.top' && <Footbar />}
+                <Footbar hostname={hostname} renderedHost={renderedHost} />
             </main>
-            <ProgressOverview />
-            <SlidingAncestorRheostat />
+            {page?.path === 'now' && (
+                <>
+                    <ProgressOverview />
+                    <SlidingAncestorRheostat />
+                </>
+            )}
             <PhotoOverlay />
             <ReadingGlass />
         </SiteProvider>
