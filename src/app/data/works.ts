@@ -47,9 +47,9 @@ export const workslist: Work[] = [
         public: true
     },
     {
-        title: '计算机设计大赛省赛的作品：基于Flask的影视项目全流程辅助系统',
-        url: 'https://www.bilibili.com/video/BV1f6dPY4ESn/?share_source=copy_web&vd_source=9b73e0ab8f960f18cc0783c2664a8c2b',
-        public: false
+        title: 'Storyline · 基于 Flask 的影视项目全流程辅助系统（计算机设计大赛省赛作品）',
+        url: 'https://github.com/Venti-And-Xiao/Storyline-Public',
+        public: true
     },
     {
         title: '大学生创新创业作品：基于Flask的AI生活管家平台',
