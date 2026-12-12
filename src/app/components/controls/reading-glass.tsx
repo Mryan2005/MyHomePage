@@ -60,7 +60,12 @@ export function ReadingGlass() {
     useEffect(() => {
         let image: HTMLImageElement | undefined;
         const root = document.getElementById('root');
-        const update = () => root?.style.setProperty('--reading-ink', readingColor(image));
+        const update = () => {
+            // Keep the snow scene white regardless of how much sky the viewport crops.
+            const whiteInk = !!image && new URL(image.src).pathname === '/assets/images/bg3.jpg';
+            document.body.toggleAttribute('data-white-ink', whiteInk);
+            root?.style.setProperty('--reading-ink', whiteInk ? 'white' : readingColor(image));
+        };
         const loadWallpaper = () => {
             image?.removeEventListener('load', update);
             image = wallpaper();
@@ -75,6 +80,7 @@ export function ReadingGlass() {
             observer.disconnect();
             image?.removeEventListener('load', update);
             window.removeEventListener('resize', update);
+            document.body.removeAttribute('data-white-ink');
             root?.style.removeProperty('--reading-ink');
         };
     }, []);
