@@ -57,20 +57,29 @@ describe('homepage routing', () => {
         expect(schema.mainEntity['@type']).toBe('ItemList');
     });
 
-    it('shows a new message once on Home and keeps it available from the topbar', () => {
-        localStorage.setItem('home.lastNotification', '旧消息');
-        const firstVisit = renderPage('/works');
+    it('shows the same notification on each page load but only once during navigation', () => {
+        const firstVisit = renderPage('/');
         const trigger = () => screen.getByRole('button', {name: '主页消息'});
-        expect(trigger().getAttribute('aria-expanded')).toBe('false');
-        fireEvent.click(screen.getByRole('link', {name: 'Home'}));
         expect(screen.getByRole('status').textContent).toContain('新消息');
+        fireEvent.click(screen.getByRole('button', {name: '关闭消息'}));
+        for (const name of ['Works', 'Contact', 'Home']) {
+            fireEvent.click(screen.getByRole('link', {name}));
+            expect(trigger().getAttribute('aria-expanded')).toBe('false');
+        }
         firstVisit.unmount();
 
         renderPage('/home');
+        expect(screen.getByRole('status').textContent).toContain('新消息');
+    });
+
+    it('keeps the bell available on other pages without repeating a manually read message', () => {
+        renderPage('/works');
+        const trigger = () => screen.getByRole('button', {name: '主页消息'});
         expect(trigger().getAttribute('aria-expanded')).toBe('false');
         fireEvent.click(trigger());
         expect(screen.getByRole('status').textContent).toContain('新消息');
         fireEvent.keyDown(document, {key: 'Escape'});
+        fireEvent.click(screen.getByRole('link', {name: 'Home'}));
         expect(trigger().getAttribute('aria-expanded')).toBe('false');
     });
 

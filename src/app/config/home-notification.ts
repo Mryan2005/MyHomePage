@@ -1,4 +1,4 @@
-// 修改 message 后，新消息会在访客下次进入主页时弹出一次。留空可关闭通知和顶栏入口。
+// 每次打开或刷新首页自动弹出一次，站内切换页面不会重复弹出。留空 message 可关闭通知和顶栏入口。
 export const homeNotification = {
     sender: '夜桜閑客',
     avatar: '/assets/images/notification-avatar.webp',

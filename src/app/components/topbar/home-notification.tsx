@@ -4,11 +4,11 @@ import {homeNotification} from '../../config/home-notification';
 import {GlassButton, GlassPanel} from '../controls/glass-controls';
 import './home-notification.scss';
 
-const storageKey = 'home.lastNotification';
 const {sender, avatar, message} = homeNotification;
 
 export function HomeNotification() {
     const onHome = Boolean(useMatch('/home'));
+    // The topbar survives route changes and remounts on a fresh page load.
     const seen = useRef(false);
     const container = useRef<HTMLDivElement>(null);
     const trigger = useRef<HTMLButtonElement>(null);
@@ -16,12 +16,6 @@ export function HomeNotification() {
 
     function show(next: 'automatic' | 'manual') {
         seen.current = true;
-        try {
-            if (next === 'automatic' && localStorage.getItem(storageKey) === message) return;
-            localStorage.setItem(storageKey, message);
-        } catch {
-            // Keep the in-memory flag when browser storage is blocked.
-        }
         setMode(next);
     }
 
