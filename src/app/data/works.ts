@@ -42,6 +42,11 @@ export const workslist: Work[] = [
         public: true
     },
     {
+        title: '仿麦当劳外卖点餐系统',
+        url: 'https://github.com/Mryan2005/Mryan2005-Similar-to-McDonald-s-s-takeout-ordering-system-public',
+        public: true
+    },
+    {
         title: '计算机设计大赛省赛的作品：基于Flask的影视项目全流程辅助系统',
         url: 'https://www.bilibili.com/video/BV1f6dPY4ESn/?share_source=copy_web&vd_source=9b73e0ab8f960f18cc0783c2664a8c2b',
         public: false
@@ -57,8 +62,8 @@ export const workslist: Work[] = [
         public: false
     },
     {
-        title: '基于 ROS 2 的智能仓储机器人调度平台',
-        url: 'https://github.com/RobotLessonGroup/Group-Project',
-        public: false
+        title: 'ArmSort · ROS 2 多机械臂仓储分拣系统',
+        url: 'https://github.com/RobotLessonGroup/ArmSort',
+        public: true
     }
 ]
