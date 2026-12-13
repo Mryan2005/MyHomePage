@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {useMatch} from 'react-router-dom';
 import {homeNotification} from '../../config/home-notification';
+import {useIsoLayoutEffect} from '../controls/glass-spring';
 import {GlassButton, GlassPanel} from '../controls/glass-controls';
 import './home-notification.scss';
 
@@ -12,7 +13,15 @@ export function HomeNotification() {
     const seen = useRef(false);
     const container = useRef<HTMLDivElement>(null);
     const trigger = useRef<HTMLButtonElement>(null);
+    const card = useRef<HTMLElement>(null);
     const [mode, setMode] = useState<'automatic' | 'paused' | 'manual' | null>(null);
+
+    useIsoLayoutEffect(() => {
+        const panel = document.querySelector<HTMLElement>('.profile-layout');
+        if (onHome && panel && card.current && window.ResizeObserver) {
+            return trackOverlap(panel, card.current);
+        }
+    }, [onHome]);
 
     function show(next: 'automatic' | 'manual') {
         seen.current = true;
@@ -69,6 +78,7 @@ export function HomeNotification() {
                 </svg>
             </GlassButton>
             <GlassPanel
+                ref={card}
                 id="home-message"
                 className="notification-card"
                 hidden={!mode}
@@ -87,4 +97,53 @@ export function HomeNotification() {
             </GlassPanel>
         </div>
     );
+}
+
+// Cut the rounded notification silhouette out of the panel's decorative passes.
+// The live content (including the portrait) stays in the notification backdrop.
+function trackOverlap(panel: HTMLElement, card: HTMLElement) {
+    const key = '--profile-rim-clip';
+    let frame = 0;
+    function update() {
+        frame = 0;
+        const box = card.getBoundingClientRect();
+        if (!box.width) {
+            panel.style.removeProperty(key);
+            return;
+        }
+        const bounds = panel.getBoundingClientRect();
+        const x = box.left - bounds.left, y = box.top - bounds.top;
+        const right = x + box.width, bottom = y + box.height;
+        if (x >= bounds.width || y >= bounds.height || right <= 0 || bottom <= 0) {
+            panel.style.removeProperty(key);
+        } else {
+            const r = Math.min(parseFloat(getComputedStyle(card).borderTopLeftRadius), box.width / 2, box.height / 2);
+            const arc = 'A' + r + ' ' + r + ' 0 0 1';
+            const outline = `M${x + r} ${y} H${right - r} ${arc} ${right} ${y + r}
+                V${bottom - r} ${arc} ${right - r} ${bottom} H${x + r} ${arc} ${x} ${bottom - r}
+                V${y + r} ${arc} ${x + r} ${y} Z`;
+            // Include the external shadow in the outer rectangle.
+            const outer = `M-32 -32 H${bounds.width + 32} V${bounds.height + 32} H-32 Z`;
+            panel.style.setProperty(key, `path(evenodd, "${outer} ${outline.replace(/\s+/g, ' ')}")`);
+        }
+        if (card.getAnimations?.().some(animation => animation.playState === 'running')) schedule();
+    }
+    function schedule() {
+        if (!frame && (!card.hidden || panel.style.getPropertyValue(key))) frame = requestAnimationFrame(update);
+    }
+    const observer = new ResizeObserver(schedule);
+    observer.observe(card);
+    observer.observe(panel);
+    card.addEventListener('transitionrun', schedule);
+    window.addEventListener('resize', schedule);
+    const scroller = panel.parentElement!;
+    scroller.addEventListener('scroll', schedule);
+    return () => {
+        observer.disconnect();
+        cancelAnimationFrame(frame);
+        card.removeEventListener('transitionrun', schedule);
+        window.removeEventListener('resize', schedule);
+        scroller.removeEventListener('scroll', schedule);
+        panel.style.removeProperty(key);
+    };
 }

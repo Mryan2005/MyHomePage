@@ -1,4 +1,5 @@
 import {advance, capillaryEase, capillaryMode, prefersReducedMotion} from '../controls/glass-spring';
+import {cancelMotion, scheduleMotion} from './frame';
 
 // Animate the optical footprint, never the pointer hit target. For the thumb
 // and navigation lens the pointer belongs to the enclosing track.
@@ -12,15 +13,23 @@ export function attachPressure(node: HTMLElement, paint: (strain: number) => voi
     let state = {value: 0, velocity: 0};
     let pressure = 0;
     let drag = 0;
-    let frame = 0;
+    let dx = 0;
+    let dy = 0;
+    let moving = false;
     let last = 0;
     let pointer: number | undefined;
     let capture: AbortController | undefined;
     const moveOnHover = host.matches('.nav-drop');
 
     function tick(now: number) {
-        const dt = Math.min(.1, (now - last) / 1000);
+        const dt = Math.max(0, Math.min(.1, (now - last) / 1000));
         last = now;
+        // Integrate all pointer samples for this frame, normalized to 60 Hz.
+        if (dx || dy) {
+            const speed = 1 / (60 * Math.max(dt, 1 / 240));
+            drag = Math.min(.115, Math.abs(dx) * speed * .005) - Math.min(.075, Math.abs(dy) * speed * .004);
+            dx = dy = 0;
+        }
         state = advance(state.value, state.velocity, pressure + drag, mode, dt);
         drag *= Math.exp(-mode.decay * dt);
         const settled = Math.abs(state.velocity) < .015 && Math.abs(state.value - pressure) < .001 && Math.abs(drag) < .001;
@@ -29,12 +38,15 @@ export function attachPressure(node: HTMLElement, paint: (strain: number) => voi
         const stretch = 1 + strain;
         node.style.scale = state.value ? stretch + ' ' + 1 / stretch : '';
         paint(strain);
-        frame = settled ? 0 : requestAnimationFrame(tick);
+        moving = !settled;
+        if (moving) scheduleMotion(tick);
     }
     function start() {
-        if (frame || prefersReducedMotion()) return;
-        last = performance.now();
-        frame = requestAnimationFrame(tick);
+        if (moving || prefersReducedMotion()) return;
+        const now = document.timeline?.currentTime;
+        last = typeof now === 'number' ? now : performance.now();
+        moving = true;
+        scheduleMotion(tick);
     }
     function press(event: PointerEvent) {
         if (!event.isPrimary || event.button !== 0) return;
@@ -50,14 +62,17 @@ export function attachPressure(node: HTMLElement, paint: (strain: number) => voi
     }
     function move(event: PointerEvent) {
         if (!moveOnHover && event.pointerId !== pointer) return;
-        drag = Math.min(.115, Math.abs(event.movementX) * .005) - Math.min(.075, Math.abs(event.movementY) * .004);
-        if (drag) start();
+        if (!event.movementX && !event.movementY) return;
+        start();
+        if (!moving) return;
+        dx += event.movementX;
+        dy += event.movementY;
     }
     function release(event?: PointerEvent) {
         if (event && event.pointerId !== pointer) return;
         capture?.abort();
         pointer = undefined;
-        pressure = drag = 0;
+        pressure = drag = dx = dy = 0;
         start();
     }
     const controller = new AbortController();
@@ -66,7 +81,7 @@ export function attachPressure(node: HTMLElement, paint: (strain: number) => voi
     track.addEventListener('pointermove', move, {signal});
     return () => {
         capture?.abort();
-        cancelAnimationFrame(frame);
+        cancelMotion(tick);
         controller.abort();
     };
 }

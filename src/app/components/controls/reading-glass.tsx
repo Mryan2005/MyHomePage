@@ -2,6 +2,7 @@ import {useCallback, useEffect, useLayoutEffect, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {capillaryEase, exitMs} from './glass-spring';
 import {GlassSurface} from '../glass-surface/glass-surface';
+import {setWallpaperTexture} from '../glass-surface/backdrop';
 
 const blocks = [
     '.profile-heading', '.intro-text', '.issue-row', '.body-text', '.detail-header',
@@ -67,6 +68,10 @@ export function ReadingGlass() {
         let image: HTMLImageElement | undefined;
         const root = document.getElementById('root');
         const update = () => {
+            const style = getComputedStyle(document.body);
+            const fixedCover = style.backgroundAttachment === 'fixed' && style.backgroundSize === 'cover'
+                && style.backgroundPosition === '50% 50%' && style.backgroundRepeat === 'no-repeat';
+            setWallpaperTexture(fixedCover && image?.naturalWidth ? image : undefined);
             // Keep the snow scene white regardless of how much sky the viewport crops.
             const whiteInk = !!image && new URL(image.src).pathname === '/assets/images/bg3.jpg';
             document.body.toggleAttribute('data-white-ink', whiteInk);
@@ -81,9 +86,11 @@ export function ReadingGlass() {
         loadWallpaper();
         const observer = new MutationObserver(loadWallpaper);
         observer.observe(document.documentElement, {attributes: true, attributeFilter: ['style', 'class']});
+        observer.observe(document.body, {attributes: true, attributeFilter: ['style', 'class']});
         window.addEventListener('resize', update);
         return () => {
             observer.disconnect();
+            setWallpaperTexture();
             image?.removeEventListener('load', update);
             window.removeEventListener('resize', update);
             document.body.removeAttribute('data-white-ink');

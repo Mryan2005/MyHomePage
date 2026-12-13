@@ -1,3 +1,16 @@
+.glass-backdrop {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: -1;
+}
+
+.glass-surface[data-webgl] {
+    backdrop-filter: none !important;
+}
+
 .glass-surface {
     --rim-width: 5px;
     --glass-depth: 12px;
@@ -24,7 +37,7 @@
         width: 100%;
         height: 100%;
     }
-    > svg { position: absolute; }
+    > svg { position: absolute; inset: 0; }
 }
 
 .reading-glass-layer > .glass-surface {

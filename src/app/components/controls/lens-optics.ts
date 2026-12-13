@@ -39,36 +39,52 @@ export function illumination(sample: ReturnType<typeof ray>, nx: number, ny: num
     return {intensity, alpha: Math.min(1, fresnel * (1.35 + 5 * key + 2 * fill) + diffuse) * sin};
 }
 
-// Cache only geometry, never a sample of the page. Keep at most 3 MiB
-// of decoded lighting for repeated rows and buttons.
-const resting = new Map<string, {highlights: ImageData; url: string}>();
+// Approximate the scattered rays by their mean offset along the surface
+// normal. The 1:2:1 kernel is exact for a locally linear backdrop and avoids
+// convolving the entire live backdrop on every frame.
+export function rimProfile(rim: number, depth: number) {
+    const samples = Array.from({length: 257}, (_, i) => ray(rim * i / 256, rim, depth));
+    const step = Math.round(256 / rim);
+    return samples.map((sample, i) => {
+        const left = samples[Math.max(0, i - step)].offset;
+        const right = samples[Math.min(256, i + step)].offset;
+        const offset = sample.offset + sample.scatter * (left + right - 2 * sample.offset) / 4;
+        return {...sample, offset};
+    });
+}
+
+// Share displacement textures and lighting for repeated rows and buttons.
+const resting = new Map<string, {highlights: ImageData; map: ImageData; url: string}>();
 let bytes = 0;
-const budget = 3 * 1024 * 1024;
+const budget = 6 * 1024 * 1024;
 
 export function renderRim(light: HTMLCanvasElement, width: number, height: number, radius: number,
-                          rim: number, depth: number, strain = 0, exponent = 2) {
-    const canvas = document.createElement('canvas');
+                          rim: number, depth: number, exponent = 2) {
     const ratio = Math.min(2, Math.sqrt(1000000 / (width * height)), 4096 / Math.max(width, height));
-    const w = canvas.width = light.width = Math.ceil(width * ratio);
-    const h = canvas.height = light.height = Math.ceil(height * ratio);
-    const ctx = canvas.getContext('2d');
+    const w = light.width = Math.ceil(width * ratio);
+    const h = light.height = Math.ceil(height * ratio);
     const lighting = light.getContext('2d');
-    if (!ctx || !lighting) return;
+    if (!lighting) return;
     const key = [width, height, radius, rim, depth, exponent].join('/');
-    const cached = !strain && resting.get(key);
+    const cached = resting.get(key);
     if (cached) {
         lighting.putImageData(cached.highlights, 0, 0);
-        return cached.url;
+        return cached;
     }
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
     const map = ctx.createImageData(w, h);
     const highlights = lighting.createImageData(w, h);
     const pixels = map.data;
     const rgba = highlights.data;
-    // RG encodes the sampling vector. B is the fraction of scattered light.
+    // RG encodes the sampling vector, with neutral displacement in the center.
     new Uint32Array(pixels.buffer).fill(0xff008080);
     const r = Math.min(radius, width / 2, height / 2);
-    const profile = Array.from({length: 257}, (_, i) => ray(rim * i / 256, rim, depth));
-    const side = Math.ceil(Math.max(r, rim) * w / width);
+    const profile = rimProfile(rim, depth);
+    const side = Math.ceil(rim * w / width);
 
     for (let j = 0; j < h; j++) {
         const y = (j + .5) * height / h - height / 2;
@@ -84,11 +100,8 @@ export function renderRim(light: HTMLCanvasElement, width: number, height: numbe
             const arc = curved ? (a ** exponent + b ** exponent) ** (1 / exponent) : Math.hypot(a, b);
             const distance = r - arc - Math.min(Math.max(dx, dy), 0);
             if (distance < 0 || distance >= rim) continue;
-            // Inverse-transpose normal of the stretched footprint.
-            const gx = curved ? (a / arc) ** (exponent - 1) : Number(dx >= dy);
-            const gy = curved ? (b / arc) ** (exponent - 1) : Number(dy > dx);
-            const ax = Math.sign(x) * (exponent === 2 && arc ? a / arc : gx) / (1 + strain);
-            const ay = Math.sign(y) * (exponent === 2 && arc ? b / arc : gy) * (1 + strain);
+            const ax = Math.sign(x) * (curved ? (a / arc) ** (exponent - 1) : arc ? a : Number(dx >= dy));
+            const ay = Math.sign(y) * (curved ? (b / arc) ** (exponent - 1) : arc ? b : Number(dy > dx));
             const norm = Math.hypot(ax, ay) || 1;
             const nx = ax / norm, ny = ay / norm;
             const sample = profile[Math.round(256 * distance / rim)];
@@ -96,7 +109,8 @@ export function renderRim(light: HTMLCanvasElement, width: number, height: numbe
             const p = (j * w + i) * 4;
             pixels[p] = 127.5 - nx * offset;
             pixels[p + 1] = 127.5 - ny * offset;
-            pixels[p + 2] = 255 * sample.scatter;
+            // Blue masks the curved edge in WebGL. SVG uses only red and green.
+            pixels[p + 2] = 255;
             const {intensity, alpha} = illumination(sample, nx, ny);
             rgba[p] = 248 * intensity;
             rgba[p + 1] = 252 * intensity;
@@ -106,15 +120,17 @@ export function renderRim(light: HTMLCanvasElement, width: number, height: numbe
     }
     lighting.putImageData(highlights, 0, 0);
     ctx.putImageData(map, 0, 0);
-    const url = canvas.toDataURL();
-    if (!strain && rgba.byteLength <= budget / 4) {
-        while (bytes + rgba.byteLength > budget) {
+    const result = {highlights, map, url: canvas.toDataURL()};
+    const size = rgba.byteLength + pixels.byteLength;
+    if (size <= budget / 4) {
+        while (bytes + size > budget) {
             const oldest = resting.keys().next().value!;
-            bytes -= resting.get(oldest)!.highlights.data.byteLength;
+            const entry = resting.get(oldest)!;
+            bytes -= entry.highlights.data.byteLength + entry.map.data.byteLength;
             resting.delete(oldest);
         }
-        resting.set(key, {highlights, url});
-        bytes += rgba.byteLength;
+        resting.set(key, result);
+        bytes += size;
     }
-    return url;
+    return result;
 }

@@ -63,6 +63,8 @@
         }
 
         > .glass-surface {
+            // Sample the page behind the notification, before its avatar and controls.
+            z-index: -1;
             --rim-width: 5px;
             --glass-depth: 10px;
         }

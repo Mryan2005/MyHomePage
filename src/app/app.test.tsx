@@ -2,7 +2,7 @@ import {cleanup, fireEvent, render, screen, waitFor} from '@testing-library/reac
 import {MemoryRouter} from 'react-router-dom';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {App} from './app';
-import {illumination, ray} from './components/controls/lens-optics';
+import {illumination, ray, rimProfile} from './components/controls/lens-optics';
 import {advance, capillaryMode} from './components/controls/glass-spring';
 import {PhotoViewer} from './components/photo-viewer/photo-viewer.component';
 import type {GithubDiscussion} from './interfaces/github-discussion';
@@ -74,6 +74,31 @@ describe('homepage routing', () => {
         expect(screen.getByRole('status').textContent).toContain('新消息');
     });
 
+    it('clips the lower rim only while the notification overlaps the home panel', () => {
+        const {container} = renderPage('/home');
+        const panel = container.querySelector<HTMLElement>('.profile-layout')!;
+        const card = container.querySelector<HTMLElement>('#home-message')!;
+        const viewport = card.querySelector<SVGSVGElement>(':scope > .glass-surface > svg')!;
+        expect(viewport.style.width).toBe('100%');
+        expect(viewport.style.height).toBe('100%');
+        const request = vi.fn((_callback: FrameRequestCallback) => 1);
+        vi.stubGlobal('requestAnimationFrame', request);
+        vi.spyOn(panel, 'getBoundingClientRect').mockReturnValue(new DOMRect(64, 77, 1152, 660));
+        const box = vi.spyOn(card, 'getBoundingClientRect');
+        card.style.borderTopLeftRadius = '25px';
+        const scroll = (rect: DOMRect) => {
+            box.mockReturnValue(rect);
+            fireEvent.scroll(panel.parentElement!);
+            request.mock.calls.at(-1)![0](16);
+            return panel.style.getPropertyValue('--profile-rim-clip');
+        };
+        expect(scroll(new DOMRect(914, 63, 350, 80))).toContain('M875 -14 H1175 A25 25');
+        expect(scroll(new DOMRect(1300, 63, 350, 80))).toBe('');
+        expect(scroll(new DOMRect(914, 63, 350, 80))).not.toBe('');
+        fireEvent.click(screen.getByRole('button', {name: '关闭消息'}));
+        expect(scroll(new DOMRect())).toBe('');
+    });
+
     it('keeps the bell available on other pages without repeating a manually read message', () => {
         renderPage('/works');
         const trigger = () => screen.getByRole('button', {name: '主页消息'});
@@ -85,13 +110,46 @@ describe('homepage routing', () => {
         expect(trigger().getAttribute('aria-expanded')).toBe('false');
     });
 
+    it('uses the latest mouse position once per frame and cancels pending updates on leave', () => {
+        const {container} = renderPage('/home');
+        const nav = screen.getByRole('navigation', {name: 'Main navigation'});
+        const drop = container.querySelector<HTMLElement>('.nav-drop')!;
+        const schedule = vi.fn((_callback: FrameRequestCallback) => 42);
+        const cancel = vi.fn();
+        vi.stubGlobal('requestAnimationFrame', schedule);
+        vi.stubGlobal('cancelAnimationFrame', cancel);
+        const move = (clientX: number) => fireEvent(nav, Object.assign(
+            new MouseEvent('pointermove', {bubbles: true, clientX}), {pointerType: 'mouse'},
+        ));
+        move(40);
+        move(123);
+        expect(schedule).toHaveBeenCalledTimes(1);
+        schedule.mock.calls[0][0](16);
+        expect(drop.style.getPropertyValue('--nav-pointer-x')).toBe('123px');
+        move(200);
+        fireEvent.pointerOut(nav);
+        expect(cancel).toHaveBeenCalledWith(42);
+        expect(drop.style.getPropertyValue('--nav-pointer-x')).toBe('');
+        expect(nav.hasAttribute('data-hovering')).toBe(false);
+    });
+
     it('renders the clear glass material without blur or tint', () => {
         const {container} = renderPage('/home');
         const glass = container.querySelector<HTMLElement>('.profile-layout .glass-clear');
         expect(glass?.querySelector('feDisplacementMap')).toBeTruthy();
         expect(glass?.querySelector('feGaussianBlur')).toBeNull();
-        expect(glass?.querySelector('feConvolveMatrix')).toBeTruthy();
+        expect(glass?.querySelector('feConvolveMatrix')).toBeNull();
+        expect(glass?.querySelector('feDisplacementMap')?.getAttribute('in')).toBe('SourceGraphic');
         expect(glass?.querySelector('canvas')).toBeTruthy();
+    });
+
+    it('precomputes scattering in the rim without displacing the plateau', () => {
+        const profile = rimProfile(4, 7);
+        const peak = ray(1, 4, 7);
+        const neighbors = (ray(0, 4, 7).offset + ray(2, 4, 7).offset) / 2;
+        expect(profile[64].offset).toBeCloseTo(peak.offset + (neighbors - peak.offset) * peak.scatter / 2);
+        expect(profile[256].offset).toBe(0);
+        expect(profile.every(sample => Number.isFinite(sample.offset))).toBe(true);
     });
 
     it('preserves the plateau and scatters only a fraction of the refracted rim', () => {
@@ -127,6 +185,9 @@ describe('homepage routing', () => {
 
     it('shows the contact link and navigates to the embedded map', () => {
         renderPage('/contact');
+        expect(screen.getByRole('link', {name: 'Email: chat@mryan2005.top'}).getAttribute('href')).toBe(
+            'mailto:chat@mryan2005.top',
+        );
         expect(screen.getByRole('link', {name: 'ChatGPT: mryan2005'}).getAttribute('href')).toBe(
             'https://chatgpt.com/u/mryan2005',
         );

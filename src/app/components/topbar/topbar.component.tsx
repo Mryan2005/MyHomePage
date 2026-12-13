@@ -99,6 +99,8 @@ export function Topbar() {
         pingHandler,
     } = useSite();
     const navRef = useRef<HTMLElement>(null);
+    const dropRef = useRef<HTMLSpanElement>(null);
+    const pointerFrame = useRef(0);
     const pointerX = useRef<number | null>(null);
     const [drop, setDrop] = useState<{left: number; width: number}>();
     const [showHelpMenu, setShowHelpMenu] = useState(false);
@@ -155,19 +157,26 @@ export function Topbar() {
         };
     }, [showHelpMenu]);
 
-    function positionDrop(nav: HTMLElement) {
-        if (pointerX.current === null) return;
-        const x = pointerX.current - nav.getBoundingClientRect().left + nav.scrollLeft;
-        nav.style.setProperty('--nav-pointer-x', `${x}px`);
-        nav.dataset.hovering = 'true';
+    useEffect(() => () => cancelAnimationFrame(pointerFrame.current), []);
+
+    function positionDrop() {
+        if (pointerFrame.current || pointerX.current === null) return;
+        pointerFrame.current = requestAnimationFrame(() => {
+            pointerFrame.current = 0;
+            const nav = navRef.current;
+            if (!nav || pointerX.current === null) return;
+            const x = pointerX.current - nav.getBoundingClientRect().left + nav.scrollLeft;
+            dropRef.current?.style.setProperty('--nav-pointer-x', `${x}px`);
+            if (!nav.dataset.hovering) nav.dataset.hovering = 'true';
+        });
     }
 
     function releaseDrop() {
         pointerX.current = null;
-        if (navRef.current) {
-            navRef.current.style.removeProperty('--nav-pointer-x');
-            delete navRef.current.dataset.hovering;
-        }
+        cancelAnimationFrame(pointerFrame.current);
+        pointerFrame.current = 0;
+        dropRef.current?.style.removeProperty('--nav-pointer-x');
+        if (navRef.current) delete navRef.current.dataset.hovering;
     }
 
     function onPageClick(event: MouseEvent<HTMLAnchorElement>) {
@@ -253,9 +262,9 @@ export function Topbar() {
                     onPointerMove={(event) => {
                         if (event.pointerType !== 'mouse') return;
                         pointerX.current = event.clientX;
-                        positionDrop(event.currentTarget);
+                        positionDrop();
                     }}
-                    onScroll={(event) => positionDrop(event.currentTarget)}
+                    onScroll={positionDrop}
                     onPointerLeave={releaseDrop}
                     onPointerCancel={releaseDrop}
                     onKeyDown={releaseDrop}
@@ -264,6 +273,7 @@ export function Topbar() {
                     }}
                 >
                     <span
+                        ref={dropRef}
                         className="nav-drop"
                         aria-hidden="true"
                         hidden={!drop}

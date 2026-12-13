@@ -1,9 +1,11 @@
 import { Contact } from "../interfaces/Contact";
 
+const email = 'chat@mryan2005.top';
+
 export const contactslist: Contact[] = [
     {
-        title: 'Email: mryan2005@mryan2005.top',
-        url: 'mailto:mryan2005@mryan2005.top',
+        title: `Email: ${email}`,
+        url: `mailto:${email}`,
         valid: true
     },
     {

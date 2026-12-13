@@ -67,6 +67,10 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    // The wallpaper sampler must see the new image immediately, even when
+    // the universal transition duration below is applied.
+    body { transition-property: none; }
+
     *,
     *::before,
     *::after {

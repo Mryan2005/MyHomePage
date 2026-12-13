@@ -2,6 +2,7 @@ import {useId, useRef} from 'react';
 import {useIsoLayoutEffect} from '../controls/glass-spring';
 import {renderRim} from '../controls/lens-optics';
 import {attachPressure, setResponse} from './motion';
+import {registerBackdrop} from './backdrop';
 import './glass-surface.scss';
 
 export function GlassSurface({variant = 'clear'}: {variant?: 'clear' | 'lens' | 'trim'}) {
@@ -21,6 +22,7 @@ export function GlassSurface({variant = 'clear'}: {variant?: 'clear' | 'lens' | 
         filter.current.id = id;
         const supported = window.CSS?.supports('backdrop-filter', 'url(#rim)');
         let detach: (() => void) | undefined;
+        let backdrop: ReturnType<typeof registerBackdrop> | undefined;
         let lastSize = '';
         const update = () => {
             const {offsetWidth: width, offsetHeight: height} = node;
@@ -37,29 +39,27 @@ export function GlassSurface({variant = 'clear'}: {variant?: 'clear' | 'lens' | 
             if (size === lastSize) return;
             lastSize = size;
             detach?.();
+            backdrop?.remove();
             node.style.scale = '';
-            let previous = NaN;
-            const paint = (strain: number) => {
-                if (strain === previous) return;
-                previous = strain;
-                const thickness = depth / (1 + strain);
-                const map = renderRim(canvas, width, height, radius, rim, thickness, strain, exponent);
-                if (!map || !supported) return;
-                image.current?.setAttribute('href', map);
-                displacement.current?.setAttribute('scale', String(2 * thickness));
+            canvas.style.opacity = '';
+            const optics = renderRim(canvas, width, height, radius, rim, depth, exponent);
+            if (optics && supported) {
+                image.current?.setAttribute('href', optics.url);
+                displacement.current?.setAttribute('scale', String(2 * depth));
                 node.style.backdropFilter = 'url(#' + id + ')';
-            };
-            paint(0);
+            }
+            if (optics && host.matches('.profile-layout, .status-window, :is(.works-window, .contact-window) :is(.issue-window, .issue-row)')) {
+                backdrop = registerBackdrop(node, optics.map, Math.max(radius, rim) + 1, depth);
+            }
             if (variant === 'lens' || host.matches('.nav-drop, .footbar, .notification-card, .reading-glass-layer, [role="group"]')) {
                 if (host.matches('.nav-drop, .segment-lens')) setResponse(host, shortSide);
                 detach = attachPressure(node, strain => {
-                    // Bound raster work for long articles. The same transform
-                    // carries both optical passes on large surfaces.
-                    if (width * height <= 48000) paint(Math.round(strain * 256) / 256);
-                    else {
-                        displacement.current?.setAttribute('scale', String(2 * depth / (1 + strain)));
-                        canvas.style.opacity = String(Math.min(1, 1 - strain));
-                    }
+                    // The surface transform stretches both maps together.
+                    // Vary optical depth without encoding a new image per frame.
+                    const thickness = 1 / (1 + strain);
+                    backdrop?.stretch(1 + strain);
+                    displacement.current?.setAttribute('scale', String(2 * depth * thickness));
+                    canvas.style.opacity = thickness < 1 ? String(thickness) : '';
                 });
             }
         };
@@ -67,22 +67,19 @@ export function GlassSurface({variant = 'clear'}: {variant?: 'clear' | 'lens' | 
         observer.observe(node);
         return () => {
             detach?.();
+            backdrop?.remove();
             observer.disconnect();
         };
     }, [id, variant]);
 
     return (
         <span ref={surface} className={`glass-surface glass-${variant}`} aria-hidden="true">
-            <svg width="0" height="0" focusable="false">
+            {/* A zero-sized viewport can turn the displacement texture into a constant offset. */}
+            <svg style={{width: '100%', height: '100%'}} focusable="false">
                 <filter ref={filter} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
                     <feImage ref={image} width="100%" height="100%" preserveAspectRatio="none" result="offsets" />
                     <feDisplacementMap ref={displacement} in="SourceGraphic" in2="offsets"
-                        xChannelSelector="R" yChannelSelector="G" result="transmitted" />
-                    <feColorMatrix in="offsets" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 1 0 0" result="fraction" />
-                    <feConvolveMatrix in="transmitted" order="3" kernelMatrix="1 2 1 2 4 2 1 2 1"
-                        divisor="16" edgeMode="duplicate" result="diffuse" />
-                    <feComposite in="diffuse" in2="fraction" operator="in" result="scattered" />
-                    <feComposite in="scattered" in2="transmitted" operator="over" />
+                        xChannelSelector="R" yChannelSelector="G" />
                 </filter>
             </svg>
             <canvas ref={light} width="0" height="0" />

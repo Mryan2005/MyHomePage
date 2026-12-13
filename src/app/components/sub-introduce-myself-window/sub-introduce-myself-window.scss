@@ -22,12 +22,25 @@
         height: min(760px, 100%);
         min-width: 0;
         min-height: 0;
-        overflow: hidden;
-        border: 1px solid var(--liquid-stroke);
+        padding: 1px;
         --liquid-surface-radius: 30px;
-        border-radius: 30px;
-        box-shadow: var(--liquid-shadow);
+        border-radius: var(--liquid-surface-radius);
         z-index: 0;
+
+        // Suppress only the lower glass rim where the notification overlaps it.
+        &::before, > .glass-surface, > .glass-backdrop {
+            clip-path: var(--profile-rim-clip, none);
+        }
+
+        &::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            border: 1px solid var(--liquid-stroke);
+            box-shadow: var(--liquid-shadow);
+            pointer-events: none;
+        }
 
         // Refract the backdrop before painting the portrait and text.
         > .glass-surface {
@@ -44,6 +57,9 @@
     }
 
     .profile-media {
+        overflow: hidden;
+        $corner: calc(var(--liquid-surface-radius) - 1px);
+        border-radius: $corner 0 0 $corner;
         border-right: 1px solid rgba(255, 255, 255, .40);
     }
 
@@ -179,13 +195,12 @@
             grid-template-columns: 1fr;
             width: 100%;
             height: auto;
-            overflow: visible;
             --liquid-surface-radius: 24px;
-            border-radius: 24px;
         }
 
         .profile-media {
             height: clamp(220px, 44vh, 340px);
+            border-radius: 0;
             border-right: 0;
             border-bottom: 1px solid rgba(255, 255, 255, .40);
         }
