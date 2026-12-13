@@ -39,8 +39,8 @@ body[data-white-ink] {
     --liquid-ink: white;
     --liquid-muted: white;
 
-    // Include secondary labels and dialog text without recoloring artwork or glass filters.
-    #root :where(:not(svg, svg *, .glass-surface, .glass-surface *)),
+    // Finder has its own light material and selection palette.
+    #root :where(:not(svg, svg *, .glass-surface, .glass-surface *, .files-window, .files-window *)),
     #root input::placeholder {
         color: var(--reading-ink);
     }

@@ -1,3 +1,4 @@
+import fileStatusHandler from '../api/file-status';
 import {copyFileSync, readFileSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {text} from 'node:stream/consumers';
@@ -61,6 +62,7 @@ async function generatePages() {
 function serve() {
     const app = express();
     app.use(compression());
+    app.get('/api/file-status', fileStatusHandler);
     app.use(express.static(browserDist, {index: false, redirect: false}));
     app.get('/{*path}', async (request, response) => {
         if (!findPage(request.path)) {

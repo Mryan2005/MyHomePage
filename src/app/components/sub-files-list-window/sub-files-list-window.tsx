@@ -1,11 +1,53 @@
+import type {FileStatus} from '../../../file-status';
 import {GlassSurface} from '../glass-surface/glass-surface';
 import {useRetained} from '../controls/glass-spring';
 import {GlassButton, GlassMenu, GlassPanel, GlassSearch} from '../controls/glass-controls';
-import {useEffect, useState, type MouseEvent} from 'react';
+import {useNavigate} from 'react-router-dom';
+import {useEffect, useState, type CSSProperties, type MouseEvent} from 'react';
 import {fileslist} from '../../data/files';
 import type {FileEntry} from '../../interfaces/File';
 import {useSite} from '../../services/site-state';
 import './sub-files-list-window.scss';
+
+const paths = {
+    sidebar: 'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM9 4v16',
+    folder: 'M2 7a2 2 0 0 1 2-2h5l2.5 2.5H20a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20',
+    back: 'm15 5-7 7 7 7', forward: 'm9 5 7 7-7 7',
+    list: 'M4 6h.4M4 12h.4M4 18h.4M9 6h11M9 12h11M9 18h11',
+    grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+    ascending: 'M3 6h10M3 12h7M3 18h4M17 19V5m-4 4 4-4 4 4',
+    descending: 'M3 6h10M3 12h7M3 18h4M17 5v14m-4-4 4 4 4-4',
+    share: 'M8 9H5a1 1 0 0 0-1 1v10h16V10a1 1 0 0 0-1-1h-3M12 14V2M8 6l4-4 4 4',
+    more: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M8 12h.1M12 12h.1M16 12h.1',
+    newTab: 'M11 4H4v16h16v-7M14 4h6v6M20 4l-9 9',
+    open: 'M3 18V5h6l2 2h8v3M3 19l4-8h15l-4 8z',
+    copy: 'M9 9h11v12H9zM5 16H3V3h12v2',
+    lock: 'M6 10h12v10H6zM8 10V7a4 4 0 0 1 8 0v3',
+};
+
+function Icon({name}: {name: keyof typeof paths}) {
+    return <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none"
+        stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+        <path d={paths[name]} />
+    </svg>;
+}
+
+const formats: Record<string, string> = {
+    word: 'DOC', pages: 'DOC', pdf: 'PDF', dataset: 'DATA', code: '</>', model: 'ML',
+    keynote: 'KEY', ppt: 'PPT', numbers: 'XLS', excel: 'XLS',
+};
+
+function FileIcon({entry, status}: {entry: FileEntry; status: {open?: boolean | null; label: string}}) {
+    return (
+        <span className="file-icon" data-type={entry.type} aria-hidden="true">
+            {entry.type === 'folder' ? <Icon name="folder" /> : (
+                <span className="paper"><span>{formats[entry.type] || 'FILE'}</span></span>
+            )}
+            {entry.isPrivate && <span className="lock-badge" title="私有"><Icon name="lock" /></span>}
+            <span className="status-dot" data-open={status.open} title={status.label} />
+        </span>
+    );
+}
 
 interface ContextMenu {
     x: number;
@@ -14,108 +56,104 @@ interface ContextMenu {
     trigger: HTMLElement;
 }
 
-function probeUrlViaWindow(url: string, signal: AbortSignal): Promise<boolean> {
-    return new Promise((resolve) => {
-        const popup = window.open(
-            url,
-            '_blank',
-            'width=10,height=10,left=20000,top=20000,menubar=no,status=no,toolbar=no,scrollbars=no,resizable=no',
-        );
-        if (!popup) {
-            resolve(false);
-            return;
-        }
-
-        function finish(result: boolean) {
-            clearTimeout(timer);
-            clearInterval(check);
-            signal.removeEventListener('abort', abort);
-            if (!popup?.closed) popup?.close();
-            resolve(result);
-        }
-        const abort = () => finish(false);
-        const timer = setTimeout(() => finish(!popup.closed), 3500);
-        const check = setInterval(() => {
-            if (popup.closed) finish(false);
-        }, 500);
-        signal.addEventListener('abort', abort, {once: true});
-    });
-}
-
 export function Files() {
     const {pingHandler} = useSite();
-    const [files, setFiles] = useState(fileslist);
-    const groups = Object.keys(files);
-    const [selectedGroup, setSelectedGroup] = useState(() => Object.keys(fileslist)[0] ?? '');
-    const [selectedDir, setSelectedDir] = useState(() => Object.keys(fileslist[selectedGroup] ?? {})[0] ?? '');
+    const [checks, setChecks] = useState<FileStatus>({});
+    const groups = Object.keys(fileslist);
+    const navigate = useNavigate();
+    const [history, setHistory] = useState([{group: groups[0], dir: Object.keys(fileslist[groups[0]] ?? {})[0]}]);
+    const [cursor, setCursor] = useState(0);
+    const {group: selectedGroup, dir: selectedDir} = history[cursor];
+    const [sidebar, setSidebar] = useState<boolean>();
+    const [minimized, setMinimized] = useState(false);
+    const [expanded, setExpanded] = useState(false);
+    const [feedback, setFeedback] = useState('');
     const [selectedFile, selectFile] = useState<string | null>(null);
     const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+    const [iconSize, setIconSize] = useState(64);
     const [sortAsc, setSortAsc] = useState(true);
     const [searchText, setSearchText] = useState('');
     const [contextMenu, setContextMenu] = useState<ContextMenu | null>(null);
     const menu = useRetained(contextMenu);
 
     useEffect(() => {
-        let check: AbortController | undefined;
-        async function checkUrls(signal: AbortSignal) {
-            for (const [group, dirs] of Object.entries(fileslist)) {
-                for (const [dir, entries] of Object.entries(dirs)) {
-                    for (const [name, entry] of Object.entries(entries)) {
-                        if (signal.aborted) return;
-                        let canOpen = false;
-                        try {
-                            if (entry.url) canOpen = await probeUrlViaWindow(entry.url, signal);
-                        } catch {
-                            // A blocked or closed popup indicates that this check could not open the file.
-                        }
-                        if (signal.aborted) return;
-                        setFiles((current) => ({
-                            ...current,
-                            [group]: {
-                                ...current[group],
-                                [dir]: {
-                                    ...current[group][dir],
-                                    [name]: {...current[group][dir][name], canOpen},
-                                },
-                            },
-                        }));
-                    }
-                }
+        const controller = new AbortController();
+        let pending = false;
+        async function refresh() {
+            if (pending) return;
+            pending = true;
+            try {
+                const response = await fetch('/api/file-status', {signal: controller.signal});
+                if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return;
+                const result: FileStatus = await response.json();
+                if (!controller.signal.aborted) setChecks(result);
+            } catch {
+                // Offline or static-only preview: retain the last known catalog state.
+            } finally {
+                pending = false;
             }
         }
-        pingHandler.current = () => {
-            check?.abort();
-            check = new AbortController();
-            void checkUrls(check.signal);
-        };
+        pingHandler.current = refresh;
+        void refresh();
         return () => {
-            check?.abort();
+            controller.abort();
             pingHandler.current = null;
         };
     }, [pingHandler]);
 
+    function availability(entry: FileEntry) {
+        const key = entry.url.split('#')[0];
+        if (entry.isPrivate || !Object.hasOwn(checks, key)) {
+            return {open: entry.canOpen, label: entry.canOpen ? '可以打开' : '不可打开'};
+        }
+        const open = checks[key];
+        return {open, label: open === null ? '未确认' : open ? '链接可达' : '链接失效'};
+    }
+
     useEffect(() => {
         const close = () => setContextMenu(null);
+        const escape = (event: KeyboardEvent) => {
+            if (event.key === 'Escape' && !contextMenu) setSidebar(undefined);
+        };
         document.addEventListener('click', close);
-        return () => document.removeEventListener('click', close);
-    }, []);
+        window.addEventListener('resize', close);
+        document.addEventListener('keydown', escape);
+        return () => {
+            document.removeEventListener('click', close);
+            window.removeEventListener('resize', close);
+            document.removeEventListener('keydown', escape);
+        };
+    }, [contextMenu]);
+
+    useEffect(() => {
+        if (!feedback) return;
+        const timeout = setTimeout(() => setFeedback(''), 2400);
+        return () => clearTimeout(timeout);
+    }, [feedback]);
 
     const keyword = searchText.trim().toLowerCase();
-    const currentFiles = Object.entries(files[selectedGroup]?.[selectedDir] ?? {})
+    const currentFiles = Object.entries(fileslist[selectedGroup]?.[selectedDir] ?? {})
         .filter(([name]) => name.toLowerCase().includes(keyword))
-        .map(([name, entry]) => ({name, entry}))
+        .map(([name, entry]) => ({name, entry, status: availability(entry)}))
         .sort((a, b) => {
             const folderOrder = Number(b.entry.type === 'folder') - Number(a.entry.type === 'folder');
             return folderOrder || a.name.localeCompare(b.name) * (sortAsc ? 1 : -1);
         });
 
     function groupDirsOf(group: string) {
-        return Object.keys(files[group] ?? {});
+        return Object.keys(fileslist[group] ?? {});
     }
 
     function selectDir(group: string, dir: string) {
-        setSelectedGroup(group);
-        setSelectedDir(dir);
+        if (group !== selectedGroup || dir !== selectedDir) {
+            setHistory([...history.slice(0, cursor + 1), {group, dir}]);
+            visit(cursor + 1);
+        }
+        if (window.innerWidth <= 760) setSidebar(false);
+    }
+
+    function visit(index: number) {
+        setCursor(index);
         selectFile(null);
         setSearchText('');
     }
@@ -128,7 +166,17 @@ export function Files() {
         setSortAsc((current) => !current);
     }
 
+    async function copy(url: string) {
+        try {
+            await navigator.clipboard.writeText(url);
+            setFeedback('链接已复制');
+        } catch {
+            setFeedback('无法写入剪贴板');
+        }
+    }
+
     function share() {
+        if (!navigator.share) return copy(window.location.href);
         navigator.share?.({title: 'Mryan2005 的共享文件', url: window.location.href}).catch(() => undefined);
     }
 
@@ -145,8 +193,8 @@ export function Files() {
             height: window.innerHeight,
         };
         setContextMenu({
-            x: Math.max(0, Math.min(clientX - rect.left, rect.width - 220)),
-            y: Math.max(0, Math.min(clientY - rect.top, rect.height - 126)),
+            x: Math.max(8, Math.min(clientX - rect.left, rect.width - 228)),
+            y: Math.max(8, Math.min(clientY - rect.top, rect.height - 174)),
             entry,
             trigger,
         });
@@ -169,7 +217,7 @@ export function Files() {
     }
 
     function menuCopyLink() {
-        if (contextMenu?.entry.url) navigator.clipboard?.writeText(contextMenu.entry.url).catch(() => undefined);
+        if (contextMenu?.entry.url) void copy(contextMenu.entry.url);
         contextMenu?.trigger.focus();
         setContextMenu(null);
     }
@@ -177,7 +225,7 @@ export function Files() {
     const selectedEntry = currentFiles.find((file) => file.name === selectedFile);
 
     return (
-        <div className="files-window">
+        <div className="files-window" data-expanded={expanded} data-sidebar={sidebar}>
             <h1 className="sr-only">Mryan2005 的共享文件与学习资料</h1>
             <noscript className="public-files">
                 {Object.entries(fileslist).map(([group, dirs]) =>
@@ -194,110 +242,61 @@ export function Files() {
                     })
                 )}
             </noscript>
-            <GlassPanel aria-label="共享文件" className="issue-window finder-window">
-                <header className="finder-titlebar">
-                    <GlassSurface variant="trim" />
+            {minimized && (
+                <GlassButton className="restore-finder" onClick={() => setMinimized(false)}>
+                    <Icon name="folder" /> 恢复访达 · {selectedDir}
+                </GlassButton>
+            )}
+            <GlassPanel aria-label="共享文件" className="issue-window finder-window" hidden={minimized}>
+                <div className="window-actions">
                     <div className="traffic-lights">
-                        <span className="tl tl-red" title="关闭" />
-                        <span className="tl tl-yellow" title="最小化" />
-                        <span className="tl tl-green" title="缩放" />
+                        <button aria-label="关闭并返回主页" title="关闭并返回主页" onClick={() => navigate('/home')}>×</button>
+                        <button aria-label="最小化" title="最小化" onClick={() => setMinimized(true)}>−</button>
+                        <button aria-label="缩放" title="缩放" aria-pressed={expanded} onClick={() => setExpanded(!expanded)}>↗</button>
                     </div>
-                    <div className="titlebar-nav">
-                        <GlassButton className="nav-btn" type="button" title="后退" disabled>
-                            <svg
-                                viewBox="0 0 16 16"
-                                width="15"
-                                height="15"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="1.5"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                <path d="M10 3 5 8l5 5" />
-                            </svg>
-                        </GlassButton>
-                        <GlassButton className="nav-btn" type="button" title="前进" disabled>
-                            <svg
-                                viewBox="0 0 16 16"
-                                width="15"
-                                height="15"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="1.5"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                <path d="m6 3 5 5-5 5" />
-                            </svg>
-                        </GlassButton>
+                    <button className="sidebar-toggle" title="切换侧边栏" aria-label="切换侧边栏" aria-controls="finder-folders"
+                        onClick={() => setSidebar(!(sidebar ?? (window.innerWidth > 760)))}>
+                        <Icon name="sidebar" />
+                    </button>
+                </div>
+                <aside aria-label="文件目录" className="finder-sidebar" id="finder-folders">
+                    <GlassSurface />
+                    <div className="folder-scroll">
+                        {groups.map(group => (
+                            <section key={group} className="sidebar-group">
+                                <h2>{group}</h2>
+                                {groupDirsOf(group).map(dir => (
+                                    <button key={dir} className="sidebar-item" aria-pressed={selectedGroup === group && selectedDir === dir}
+                                        onClick={() => selectDir(group, dir)}>
+                                        <Icon name="folder" /> <span>{dir}</span>
+                                    </button>
+                                ))}
+                            </section>
+                        ))}
                     </div>
-                    <div className="finder-title">{selectedDir || '共享文件'}</div>
-                    <div role="group" aria-label="文件操作" className="titlebar-tools">
-                        <GlassButton className="tool-btn" type="button" title="视图切换" onClick={() => toggleView()}>
-                            {viewMode === 'grid' ? (
-                                <svg
-                                    viewBox="0 0 16 16"
-                                    width="15"
-                                    height="15"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="1.4"
-                                    strokeLinecap="round"
-                                >
-                                    <path d="M3 4h10M3 8h10M3 12h10" />
-                                </svg>
-                            ) : (
-                                <svg
-                                    viewBox="0 0 16 16"
-                                    width="15"
-                                    height="15"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="1.2"
-                                >
-                                    <rect x="2" y="2" width="5" height="5" rx="1" />
-                                    <rect x="9" y="2" width="5" height="5" rx="1" />
-                                    <rect x="2" y="9" width="5" height="5" rx="1" />
-                                    <rect x="9" y="9" width="5" height="5" rx="1" />
-                                </svg>
-                            )}
-                        </GlassButton>
-                        <GlassButton className="tool-btn" type="button" title="排序" onClick={() => toggleSort()}>
-                            <svg
-                                viewBox="0 0 16 16"
-                                width="15"
-                                height="15"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="1.4"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                <path d="M8 2.5v11" />
-                                <path d="m4.5 6 3.5-3.5L11.5 6" />
-                                <path d="m11.5 10-3.5 3.5L4.5 10" />
-                            </svg>
-                        </GlassButton>
-                        <GlassButton className="tool-btn" type="button" title="分享" onClick={() => share()}>
-                            <svg
-                                viewBox="0 0 16 16"
-                                width="15"
-                                height="15"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="1.3"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                <rect x="2.5" y="6.5" width="11" height="7" rx="1.5" />
-                                <path d="M8 2.5v4" />
-                                <path d="m5 4 3-3 3 3" />
-                            </svg>
-                        </GlassButton>
-                        <GlassButton
+                </aside>
+                <button className="sidebar-dismiss" aria-label="收起侧边栏" onClick={() => setSidebar(false)} />
+                <header className="finder-titlebar">
+                    <div className="tool-group">
+                        <GlassSurface variant="trim" />
+                        <button title="后退" disabled={!cursor} onClick={() => visit(cursor - 1)}><Icon name="back" /></button>
+                        <button title="前进" disabled={cursor === history.length - 1} onClick={() => visit(cursor + 1)}><Icon name="forward" /></button>
+                    </div>
+                    <h2 title={selectedDir}>{selectedDir || '共享文件'}</h2>
+                    <div className="tool-group">
+                        <GlassSurface variant="trim" />
+                        <button title="视图切换" aria-label={viewMode === 'grid' ? '切换到列表' : '切换到图标'} onClick={toggleView}>
+                            <Icon name={viewMode === 'grid' ? 'list' : 'grid'} />
+                        </button>
+                        <button title="排序" aria-label={sortAsc ? '按名称降序' : '按名称升序'} onClick={toggleSort}>
+                            <Icon name={sortAsc ? 'ascending' : 'descending'} />
+                        </button>
+                    </div>
+                    <div role="group" aria-label="文件操作" className="tool-group">
+                        <GlassSurface variant="trim" />
+                        <button title="分享" onClick={share}><Icon name="share" /></button>
+                        <button
                             className="tool-btn"
-                            type="button"
                             title="更多操作"
                             disabled={!selectedEntry}
                             aria-expanded={Boolean(contextMenu && contextMenu.trigger.classList.contains('tool-btn'))}
@@ -314,398 +313,52 @@ export function Files() {
                                 showContextMenu(trigger, selectedEntry.name, selectedEntry.entry, left, bottom);
                             }}
                         >
-                            <svg viewBox="0 0 16 16" width="15" height="15" fill="currentColor">
-                                <circle cx="3.2" cy="8" r="1.1" />
-                                <circle cx="8" cy="8" r="1.1" />
-                                <circle cx="12.8" cy="8" r="1.1" />
-                            </svg>
-                        </GlassButton>
-                        <GlassSearch value={searchText} onChange={setSearchText} />
+                            <Icon name="more" />
+                        </button>
                     </div>
+                    <GlassSearch value={searchText} onChange={text => { setSearchText(text); selectFile(null); }} />
                 </header>
-                <div className="finder-body">
-                    <aside aria-label="文件目录" className="finder-sidebar">
-                        <GlassSurface variant="trim" />
-                        {groups.map((group) => (
-                            <section key={group} className="sidebar-group">
-                                <div className="sidebar-group-title">{group}</div>
-                                {groupDirsOf(group).map((dir) => (
-                                    <GlassButton
-                                        type="button"
-                                        aria-pressed={selectedGroup === group && selectedDir === dir}
-                                        key={dir}
-                                        className={(
-                                            'sidebar-item' +
-                                            (selectedGroup === group && selectedDir === dir ? ' active' : '')
-                                        ).trim()}
-                                        onClick={() => selectDir(group, dir)}
-                                    >
-                                        <svg
-                                            viewBox="0 0 16 16"
-                                            width="16"
-                                            height="16"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            strokeWidth="1.3"
-                                            strokeLinejoin="round"
-                                        >
-                                            <path d="M1.5 4.5A1.5 1.5 0 0 1 3 3h3.2l1.8 2h5.5A1.5 1.5 0 0 1 15 6.5v5A1.5 1.5 0 0 1 13.5 13H3a1.5 1.5 0 0 1-1.5-1.5z" />
-                                        </svg>
-                                        <span>{dir}</span>
-                                    </GlassButton>
-                                ))}
-                            </section>
+                <section aria-label="目录内容" className="finder-content" key={cursor}
+                    onClick={event => { if (!(event.target as Element).closest('button')) selectFile(null); }}>
+                    {viewMode === 'list' && (
+                        <div className="list-header">
+                            <span>名称</span><span>创建日期</span><span>状态</span>
+                        </div>
+                    )}
+                    <div style={{'--icon-size': iconSize + 'px'} as CSSProperties} className={viewMode === 'grid' ? 'finder-grid' : 'finder-list'}>
+                        {currentFiles.map(({name, entry, status}) => (
+                            <button key={name} className={viewMode === 'grid' ? 'file-item' : 'list-row'}
+                                title={name + ' · 创建于 ' + entry.create_date}
+                                aria-pressed={selectedFile === name}
+                                onClick={event => {
+                                    selectFile(name);
+                                    if (event.detail === 0) openFile(entry);
+                                }}
+                                onKeyDown={event => {
+                                    if (event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10')) return;
+                                    event.preventDefault();
+                                    const {left, bottom} = event.currentTarget.getBoundingClientRect();
+                                    showContextMenu(event.currentTarget, name, entry, left, bottom);
+                                }}
+                                onDoubleClick={() => openFile(entry)}
+                                onContextMenu={event => openContextMenu(event, name, entry)}>
+                                <span className="file-cell">
+                                    <FileIcon entry={entry} status={status} />
+                                    <span className="file-name">{name}</span>
+                                </span>
+                                {viewMode === 'list' && <>
+                                    <span>{entry.create_date}</span>
+                                    <span>{status.label}{entry.isPrivate && ' · 私有'}</span>
+                                </>}
+                            </button>
                         ))}
-                    </aside>
-                    <section aria-label="目录内容" className="finder-content">
-                        <GlassSurface variant="trim" />
-                        {viewMode === 'grid' ? (
-                            <>
-                                <div className="finder-grid">
-                                    {currentFiles.map((file) => (
-                                        <GlassButton
-                                            key={file.name}
-                                            className={(
-                                                'file-item' + (selectedFile === file.name ? ' selected' : '')
-                                            ).trim()}
-                                            title={'创建于 ' + file.entry.create_date}
-                                            aria-pressed={selectedFile === file.name}
-                                            onClick={(event) => {
-                                                selectFile(file.name);
-                                                if (event.detail === 0) openFile(file.entry);
-                                            }}
-                                            onKeyDown={(event) => {
-                                                if (
-                                                    event.key !== 'ContextMenu' &&
-                                                    !(event.shiftKey && event.key === 'F10')
-                                                )
-                                                    return;
-                                                event.preventDefault();
-                                                const {left, bottom} = event.currentTarget.getBoundingClientRect();
-                                                showContextMenu(
-                                                    event.currentTarget,
-                                                    file.name,
-                                                    file.entry,
-                                                    left,
-                                                    bottom,
-                                                );
-                                            }}
-                                            onDoubleClick={() => openFile(file.entry)}
-                                            onContextMenu={(event) => openContextMenu(event, file.name, file.entry)}
-                                        >
-                                            <span className="file-icon">
-                                                {file.entry.type === 'folder' ? (
-                                                    <svg viewBox="0 0 48 44" width="46" height="42">
-                                                        <path
-                                                            d="M5 10c0-1.7 1.3-3 3-3h11l4 4h17c1.7 0 3 1.3 3 3v22c0 1.7-1.3 3-3 3H8c-1.7 0-3-1.3-3-3z"
-                                                            fill="#5fa8e0"
-                                                        />
-                                                        <path
-                                                            d="M5 12c0-1.7 1.3-3 3-3h11l4 4h17c1.7 0 3 1.3 3 3v1H5z"
-                                                            fill="#8cc8f2"
-                                                        />
-                                                    </svg>
-                                                ) : file.entry.type === 'pdf' ? (
-                                                    <svg viewBox="0 0 40 48" width="40" height="48">
-                                                        <path
-                                                            d="M8 2h16l10 10v32c0 1.7-1.3 3-3 3H8c-1.7 0-3-1.3-3-3V5c0-1.7 1.3-3 3-3z"
-                                                            fill="#fff"
-                                                            stroke="rgba(0,0,0,.12)"
-                                                        />
-                                                        <path
-                                                            d="M24 2l10 10H25c-.6 0-1-.4-1-1z"
-                                                            fill="rgba(0,0,0,.07)"
-                                                        />
-                                                        <rect
-                                                            x="9"
-                                                            y="20"
-                                                            width="22"
-                                                            height="2"
-                                                            rx="1"
-                                                            fill="#ff3b30"
-                                                        />
-                                                        <rect
-                                                            x="9"
-                                                            y="26"
-                                                            width="22"
-                                                            height="2"
-                                                            rx="1"
-                                                            fill="#ff3b30"
-                                                        />
-                                                        <rect
-                                                            x="9"
-                                                            y="32"
-                                                            width="14"
-                                                            height="2"
-                                                            rx="1"
-                                                            fill="#ff3b30"
-                                                        />
-                                                    </svg>
-                                                ) : file.entry.type === 'code' ? (
-                                                    <svg viewBox="0 0 40 48" width="40" height="48">
-                                                        <path
-                                                            d="M8 2h16l10 10v32c0 1.7-1.3 3-3 3H8c-1.7 0-3-1.3-3-3V5c0-1.7 1.3-3 3-3z"
-                                                            fill="#fff"
-                                                            stroke="rgba(0,0,0,.12)"
-                                                        />
-                                                        <path
-                                                            d="M17 22l-5 5 5 5"
-                                                            fill="none"
-                                                            stroke="#007aff"
-                                                            strokeWidth="2.5"
-                                                            strokeLinecap="round"
-                                                            strokeLinejoin="round"
-                                                        />
-                                                        <path
-                                                            d="M23 22l5 5-5 5"
-                                                            fill="none"
-                                                            stroke="#007aff"
-                                                            strokeWidth="2.5"
-                                                            strokeLinecap="round"
-                                                            strokeLinejoin="round"
-                                                        />
-                                                    </svg>
-                                                ) : file.entry.type === 'dataset' ? (
-                                                    <svg viewBox="0 0 40 48" width="40" height="48">
-                                                        <path
-                                                            d="M8 2h16l10 10v32c0 1.7-1.3 3-3 3H8c-1.7 0-3-1.3-3-3V5c0-1.7 1.3-3 3-3z"
-                                                            fill="#fff"
-                                                            stroke="rgba(0,0,0,.12)"
-                                                        />
-                                                        <ellipse cx="20" cy="23" rx="9" ry="4" fill="#30d158" />
-                                                        <path d="M11 23v10c0 5 18 5 18 0V23" fill="#30d158" />
-                                                        <ellipse cx="20" cy="33" rx="9" ry="4" fill="#28a745" />
-                                                    </svg>
-                                                ) : file.entry.type === 'model' ? (
-                                                    <svg viewBox="0 0 40 48" width="40" height="48">
-                                                        <path
-                                                            d="M8 2h16l10 10v32c0 1.7-1.3 3-3 3H8c-1.7 0-3-1.3-3-3V5c0-1.7 1.3-3 3-3z"
-                                                            fill="#fff"
-                                                            stroke="rgba(0,0,0,.12)"
-                                                        />
-                                                        <circle cx="20" cy="27" r="9" fill="#ff9f0a" />
-                                                        <circle cx="20" cy="21" r="2" fill="#fff" />
-                                                        <circle cx="14" cy="27" r="2" fill="#fff" />
-                                                        <circle cx="26" cy="27" r="2" fill="#fff" />
-                                                        <circle cx="20" cy="33" r="2" fill="#fff" />
-                                                        <path
-                                                            d="M20 21L14 27M20 21L26 27M14 27L20 33M26 27L20 33"
-                                                            stroke="#fff"
-                                                            strokeWidth="1.5"
-                                                        />
-                                                    </svg>
-                                                ) : file.entry.type === 'keynote' || file.entry.type === 'ppt' ? (
-                                                    <svg viewBox="0 0 40 48" width="40" height="48">
-                                                        <path
-                                                            d="M8 2h16l10 10v32c0 1.7-1.3 3-3 3H8c-1.7 0-3-1.3-3-3V5c0-1.7 1.3-3 3-3z"
-                                                            fill="#fff"
-                                                            stroke="rgba(0,0,0,.12)"
-                                                        />
-                                                        <path
-                                                            d="M24 2l10 10H25c-.6 0-1-.4-1-1z"
-                                                            fill="rgba(0,0,0,.07)"
-                                                        />
-                                                        <rect
-                                                            x="10"
-                                                            y="19"
-                                                            width="20"
-                                                            height="15"
-                                                            rx="3"
-                                                            fill="#ff453a"
-                                                        />
-                                                        <rect x="14" y="22" width="12" height="7" rx="1" fill="#fff" />
-                                                    </svg>
-                                                ) : file.entry.type === 'pages' || file.entry.type === 'word' ? (
-                                                    <svg viewBox="0 0 40 48" width="40" height="48">
-                                                        <path
-                                                            d="M8 2h16l10 10v32c0 1.7-1.3 3-3 3H8c-1.7 0-3-1.3-3-3V5c0-1.7 1.3-3 3-3z"
-                                                            fill="#fff"
-                                                            stroke="rgba(0,0,0,.12)"
-                                                        />
-                                                        <path
-                                                            d="M24 2l10 10H25c-.6 0-1-.4-1-1z"
-                                                            fill="rgba(0,0,0,.07)"
-                                                        />
-                                                        <rect
-                                                            x="10"
-                                                            y="19"
-                                                            width="20"
-                                                            height="15"
-                                                            rx="3"
-                                                            fill="#0a84ff"
-                                                        />
-                                                        <path
-                                                            d="M15 24h10M15 28h10M15 32h7"
-                                                            stroke="#fff"
-                                                            strokeWidth="1.5"
-                                                            strokeLinecap="round"
-                                                        />
-                                                    </svg>
-                                                ) : file.entry.type === 'numbers' || file.entry.type === 'excel' ? (
-                                                    <svg viewBox="0 0 40 48" width="40" height="48">
-                                                        <path
-                                                            d="M8 2h16l10 10v32c0 1.7-1.3 3-3 3H8c-1.7 0-3-1.3-3-3V5c0-1.7 1.3-3 3-3z"
-                                                            fill="#fff"
-                                                            stroke="rgba(0,0,0,.12)"
-                                                        />
-                                                        <path
-                                                            d="M24 2l10 10H25c-.6 0-1-.4-1-1z"
-                                                            fill="rgba(0,0,0,.07)"
-                                                        />
-                                                        <rect
-                                                            x="10"
-                                                            y="19"
-                                                            width="20"
-                                                            height="15"
-                                                            rx="3"
-                                                            fill="#30d158"
-                                                        />
-                                                        <path
-                                                            d="M14 24h12M14 28h12M14 32h12M20 21v13"
-                                                            stroke="#fff"
-                                                            strokeWidth="1.5"
-                                                        />
-                                                    </svg>
-                                                ) : (
-                                                    <svg viewBox="0 0 40 48" width="40" height="48">
-                                                        <path
-                                                            d="M8 2h16l10 10v32c0 1.7-1.3 3-3 3H8c-1.7 0-3-1.3-3-3V5c0-1.7 1.3-3 3-3z"
-                                                            fill="#fff"
-                                                            stroke="rgba(0,0,0,.12)"
-                                                        />
-                                                    </svg>
-                                                )}
-
-                                                {file.entry.isPrivate ? (
-                                                    <span className="lock-badge" title="私有">
-                                                        <svg
-                                                            viewBox="0 0 16 16"
-                                                            width="9"
-                                                            height="9"
-                                                            fill="currentColor"
-                                                        >
-                                                            <path d="M5 6.5V5a3 3 0 0 1 6 0v1.5h.8a1.2 1.2 0 0 1 1.2 1.2v4.6a1.2 1.2 0 0 1-1.2 1.2H4.2a1.2 1.2 0 0 1-1.2-1.2V8.2A1.2 1.2 0 0 1 4.2 7z" />
-                                                        </svg>
-                                                    </span>
-                                                ) : null}
-
-                                                <span
-                                                    className={(
-                                                        'status-dot' +
-                                                        (file.entry.canOpen ? ' open' : '') +
-                                                        (!file.entry.canOpen ? ' closed' : '')
-                                                    ).trim()}
-                                                    title={file.entry.canOpen ? '可以打开' : '当前不可打开'}
-                                                />
-                                            </span>
-                                            <span className="file-name">{file.name}</span>
-                                        </GlassButton>
-                                    ))}
-                                </div>
-                                {!currentFiles.length ? <div className="finder-empty">没有匹配的项目</div> : null}
-                            </>
-                        ) : (
-                            <>
-                                <div className="finder-list">
-                                    <div className="list-header">
-                                        <GlassSurface variant="trim" />
-                                        <span>名称</span>
-                                        <span>修改日期</span>
-                                        <span>状态</span>
-                                    </div>
-                                    {currentFiles.map((file) => (
-                                        <GlassButton
-                                            key={file.name}
-                                            className={(
-                                                'list-row' + (selectedFile === file.name ? ' selected' : '')
-                                            ).trim()}
-                                            aria-pressed={selectedFile === file.name}
-                                            onClick={(event) => {
-                                                selectFile(file.name);
-                                                if (event.detail === 0) openFile(file.entry);
-                                            }}
-                                            onKeyDown={(event) => {
-                                                if (
-                                                    event.key !== 'ContextMenu' &&
-                                                    !(event.shiftKey && event.key === 'F10')
-                                                )
-                                                    return;
-                                                event.preventDefault();
-                                                const {left, bottom} = event.currentTarget.getBoundingClientRect();
-                                                showContextMenu(
-                                                    event.currentTarget,
-                                                    file.name,
-                                                    file.entry,
-                                                    left,
-                                                    bottom,
-                                                );
-                                            }}
-                                            onDoubleClick={() => openFile(file.entry)}
-                                            onContextMenu={(event) => openContextMenu(event, file.name, file.entry)}
-                                        >
-                                            <span className="file-cell">
-                                                {file.entry.type === 'folder' ? (
-                                                    <svg
-                                                        viewBox="0 0 16 16"
-                                                        width="16"
-                                                        height="16"
-                                                        fill="none"
-                                                        stroke="#5fa8e0"
-                                                        strokeWidth="1.3"
-                                                        strokeLinejoin="round"
-                                                    >
-                                                        <path d="M1.5 4.5A1.5 1.5 0 0 1 3 3h3.2l1.8 2h5.5A1.5 1.5 0 0 1 15 6.5v5A1.5 1.5 0 0 1 13.5 13H3a1.5 1.5 0 0 1-1.5-1.5z" />
-                                                    </svg>
-                                                ) : file.entry.type === 'pdf' ? (
-                                                    <svg
-                                                        viewBox="0 0 16 16"
-                                                        width="16"
-                                                        height="16"
-                                                        fill="none"
-                                                        stroke="#f2413b"
-                                                        strokeWidth="1.3"
-                                                        strokeLinejoin="round"
-                                                    >
-                                                        <path d="M4 1.5h5.5L13 5v9.5H4z" />
-                                                        <path d="M9.5 1.5V5H13" />
-                                                    </svg>
-                                                ) : (
-                                                    <svg
-                                                        viewBox="0 0 16 16"
-                                                        width="16"
-                                                        height="16"
-                                                        fill="none"
-                                                        stroke="#86868b"
-                                                        strokeWidth="1.3"
-                                                        strokeLinejoin="round"
-                                                    >
-                                                        <path d="M4 1.5h5.5L13 5v9.5H4z" />
-                                                        <path d="M9.5 1.5V5H13" />
-                                                    </svg>
-                                                )}
-
-                                                <span className="name-text">{file.name}</span>
-                                            </span>
-                                            <span className="date-text">{file.entry.create_date}</span>
-                                            <span className="state-text">
-                                                {file.entry.canOpen ? '可以打开' : '不可打开'}
-                                                {file.entry.isPrivate ? ' · 私有' : ''}
-                                            </span>
-                                        </GlassButton>
-                                    ))}
-                                </div>
-                                {!currentFiles.length ? <div className="finder-empty">没有匹配的项目</div> : null}
-                            </>
-                        )}
-                    </section>
-                </div>
+                    </div>
+                    {!currentFiles.length && <div className="finder-empty">没有匹配的项目</div>}
+                </section>
                 <footer role="status" className="finder-statusbar">
-                    <GlassSurface variant="trim" />
-                    <span>
-                        {currentFiles.length}
-                        {' 个项目'}
-                    </span>
-                    <span>{selectedFile ? '已选择「' + selectedFile + '」' : ''}</span>
+                    <span>{feedback || (selectedEntry ? '已选择 1 个项目，共 ' : '') + currentFiles.length + ' 个项目'}</span>
+                    <input type="range" aria-label="图标大小" min="48" max="96" step="4" value={iconSize}
+                        hidden={viewMode !== 'grid'} onChange={event => setIconSize(event.currentTarget.valueAsNumber)} />
                 </footer>
                 {menu ? (
                     <GlassMenu
@@ -721,18 +374,19 @@ export function Files() {
                             setContextMenu(null);
                         }}
                     >
-                        <GlassButton className="context-menu-item" autoFocus onClick={menuOpen}>
-                            打开
+                        <GlassButton lens={false} className="context-menu-item" autoFocus onClick={menuOpen}>
+                            <Icon name="open" /> 打开
                         </GlassButton>
-                        <GlassButton className="context-menu-item" onClick={menuOpenNewTab}>
-                            在新标签页中打开
+                        <GlassButton lens={false} className="context-menu-item" onClick={menuOpenNewTab}>
+                            <Icon name="newTab" /> 在新标签页中打开
                         </GlassButton>
-                        <GlassButton className="context-menu-item" onClick={menuCopyLink}>
-                            复制链接
+                        <GlassButton lens={false} className="context-menu-item" onClick={menuCopyLink}>
+                            <Icon name="copy" /> 复制链接
                         </GlassButton>
                         <div className="context-menu-separator" />
                         <div className="context-menu-item disabled">
-                            {menu.entry.canOpen ? '可以打开' : '当前不可打开'}
+                            <span className="status-dot" data-open={availability(menu.entry).open} />
+                            {availability(menu.entry).label}
                         </div>
                     </GlassMenu>
                 ) : null}

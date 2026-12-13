@@ -280,11 +280,10 @@ export function Topbar() {
                             aria-current={currentPage === page.path ? 'page' : undefined}
                             onClick={onPageClick}
                         >
-                            <GlassSurface variant="trim" />
                             <span className={page.path === 'home' ? 'bar_title bar_p' : 'bar_p'}>{page.label}</span>
                         </Link>
                     ))}
-                    <GlassButton
+                    <GlassButton lens={false}
                         className={showHelpMenu ? 'barItemBox help-button menu-open' : 'barItemBox help-button'}
                         type="button"
                         id="barHelpBox"
@@ -297,7 +296,7 @@ export function Topbar() {
                     </GlassButton>
                     <span className="bar_right" aria-hidden="true" />
                     {isTravelPage && (
-                        <GlassButton
+                        <GlassButton lens={false}
                             className="barItemBox wanderlist-button"
                             type="button"
                             aria-haspopup="dialog"
@@ -307,13 +306,13 @@ export function Topbar() {
                         </GlassButton>
                     )}
                     {isFilesPage && (
-                        <GlassButton className="barItemBox ping-button" type="button" onClick={onPingClick}>
+                        <GlassButton lens={false} className="barItemBox ping-button" type="button" onClick={onPingClick}>
                             <span className="bar_p ping-label">Ping</span>
                         </GlassButton>
                     )}
                     {isTaskPage && (
                         <>
-                            <GlassButton
+                            <GlassButton lens={false}
                                 className="barItemBox rheostat-button"
                                 aria-haspopup="dialog"
                                 aria-controls="rheostat-dialog"
@@ -321,7 +320,7 @@ export function Topbar() {
                             >
                                 <span className="bar_p">滑动变祖器</span>
                             </GlassButton>
-                            <GlassButton
+                            <GlassButton lens={false}
                                 className="barItemBox roadmap-button"
                                 type="button"
                                 aria-haspopup="dialog"
@@ -330,7 +329,7 @@ export function Topbar() {
                             >
                                 <span className="bar_p">roadmap</span>
                             </GlassButton>
-                            <GlassButton
+                            <GlassButton lens={false}
                                 className={showPause ? 'barItemBox topbar-filter active' : 'barItemBox topbar-filter'}
                                 type="button"
                                 aria-pressed={showPause}
@@ -338,7 +337,7 @@ export function Topbar() {
                             >
                                 <span className="bar_p">暂缓</span>
                             </GlassButton>
-                            <GlassButton
+                            <GlassButton lens={false}
                                 className={showDone ? 'barItemBox topbar-filter active' : 'barItemBox topbar-filter'}
                                 type="button"
                                 aria-pressed={showDone}
@@ -346,7 +345,7 @@ export function Topbar() {
                             >
                                 <span className="bar_p">已完成</span>
                             </GlassButton>
-                            <GlassButton
+                            <GlassButton lens={false}
                                 className="barItemBox progress-button"
                                 aria-expanded={showProgress}
                                 aria-controls="progress-panel"

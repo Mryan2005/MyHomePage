@@ -148,6 +148,21 @@ describe('homepage routing', () => {
 });
 
 describe('Files', () => {
+    it('checks links silently on entry, coalesces Ping and cancels on exit', async () => {
+        const open = vi.fn();
+        const check = vi.fn((_url: string, _options: RequestInit) => new Promise<Response>(() => {}));
+        vi.stubGlobal('open', open);
+        vi.stubGlobal('fetch', check);
+        const {unmount} = renderPage('/files');
+        fireEvent.click(screen.getByRole('button', {name: 'Ping'}));
+        expect(check).toHaveBeenCalledTimes(1);
+        const [path, options] = check.mock.calls[0];
+        expect(path).toBe('/api/file-status');
+        expect(open).not.toHaveBeenCalled();
+        unmount();
+        expect(options.signal?.aborted).toBe(true);
+    });
+
     it('keeps directory selection, searching, and grid/list views connected', () => {
         const {container} = renderPage('/files');
         expect(container.querySelectorAll('.file-name').length).toBeGreaterThan(0);
@@ -156,7 +171,26 @@ describe('Files', () => {
         fireEvent.click(screen.getByText('期末复习', {exact: true}));
         expect((screen.getByPlaceholderText('搜索') as HTMLInputElement).value).toBe('');
         fireEvent.click(screen.getByTitle('视图切换'));
-        expect(container.querySelector('.file-grid')).toBeNull();
+        expect(container.querySelector('.finder-grid')).toBeNull();
+        expect(container.querySelector('.list-row')).toBeTruthy();
+        fireEvent.click(screen.getByTitle('后退'));
+        expect(container.querySelector('.finder-titlebar h2')?.textContent).toBe('软件工程概论作业');
+        fireEvent.click(screen.getByTitle('前进'));
+        expect(container.querySelector('.finder-titlebar h2')?.textContent).toBe('期末复习');
+    });
+
+    it('keeps Finder selection when changing views and dismissing the menu', () => {
+        const {container} = renderPage('/files');
+        const file = container.querySelector<HTMLButtonElement>('.file-item')!;
+        fireEvent.contextMenu(file);
+        expect(file.getAttribute('aria-pressed')).toBe('true');
+        fireEvent.keyDown(screen.getByRole('group', {name: '文件菜单'}), {key: 'Escape'});
+        expect(document.activeElement).toBe(file);
+        fireEvent.click(screen.getByTitle('视图切换'));
+        const row = container.querySelector('.list-row[aria-pressed=true] .file-name');
+        expect(row?.textContent).toBe(file.querySelector('.file-name')?.textContent);
+        fireEvent.click(screen.getByRole('region', {name: '目录内容'}));
+        expect(container.querySelector('.list-row[aria-pressed=true]')).toBeNull();
     });
 });
 

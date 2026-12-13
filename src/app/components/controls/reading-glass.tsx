@@ -4,8 +4,7 @@ import {capillaryEase, exitMs} from './glass-spring';
 import {GlassSurface} from '../glass-surface/glass-surface';
 
 const blocks = [
-    '.profile-heading', '.intro-text', '.issue-row', '.body-text', '.detail-header', '.finder-search',
-    '.sidebar-item', '.file-item', '.list-row', '.context-menu-item',
+    '.profile-heading', '.intro-text', '.issue-row', '.body-text', '.detail-header',
     '.wanderlist-header hgroup', '.destination-card', '.about-modal-body', '.footbar a',
     '.legend-item', '.panel-header', '.rheostat-header', '.task-description',
 ].join(',');

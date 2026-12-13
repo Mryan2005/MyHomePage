@@ -12,6 +12,12 @@
 
 导航、文件菜单、搜索框和弹窗共用控件层。Wanderlist 的可拖动分段选择器改编自 [LeonardSEO/liquid-glass-react](https://github.com/LeonardSEO/liquid-glass-react/tree/33d4674/registry/glass)，并保留了 [MIT 许可](src/app/components/controls/LICENSE)。
 
+## 文件链接检测
+
+进入 `/files` 或点击 Ping 时，页面会在后台请求 `GET /api/file-status`，结果缓存 60 秒。服务端只检测 `src/app/data/files.ts` 中的公开 HTTPS 链接，跳过私有文件，不携带访问者凭据。绿色表示链接响应成功，橙色表示 404 或 410，灰色表示超时、重定向或其他无法确认的状态。链接可达不保证有文档阅读权限。
+
+Vite、Express、Cloudflare Pages Functions 和 Vercel 均提供此接口。只上传静态构建目录时，文件页保留配置中的状态。
+
 ## Roadmap 配置
 
 `/now` 右上角的 `roadmap` 按钮会打开路线图卡片。编辑
