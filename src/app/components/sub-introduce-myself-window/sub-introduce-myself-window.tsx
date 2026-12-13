@@ -1,4 +1,3 @@
-import {GlassSurface} from '../glass-surface/glass-surface';
 import {GlassButton, GlassPanel} from '../controls/glass-controls';
 import {Link} from 'react-router-dom';
 import {avatarUrl} from '../../config/avatar';
@@ -29,7 +28,6 @@ export function Home() {
                     <img className="profile-image" alt="Mryan2005（夜桜閑客）的头像" src={avatarUrl} />
                 </picture>
                 <section className="profile-content-panel">
-                    <GlassSurface variant="trim" />
                     <article className="content" lang="zh-CN">
                         <header className="profile-heading">
                             <p className="profile-kicker">ABOUT ME</p>

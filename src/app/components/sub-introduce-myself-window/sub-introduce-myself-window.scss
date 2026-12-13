@@ -28,6 +28,11 @@
         border-radius: 30px;
         box-shadow: var(--liquid-shadow);
         z-index: 0;
+
+        // Refract the backdrop before painting the portrait and text.
+        > .glass-surface {
+            z-index: 0;
+        }
     }
 
     .profile-media,
