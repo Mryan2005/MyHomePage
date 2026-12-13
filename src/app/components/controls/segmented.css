@@ -1,4 +1,5 @@
 .glass-segmented {
+    position: relative;
     display: grid;
     min-width: min(220px, 100%);
     min-height: 30px;
@@ -24,9 +25,7 @@
 }
 
 .glass-segmented__item[data-selected] {
-    font-weight: 600;
-    outline: 1px solid currentColor;
-    outline-offset: -1px;
+    font-weight: 650;
 }
 
 .glass-segmented__item:focus-visible {
@@ -38,3 +37,15 @@
     opacity: .5;
     cursor: default;
 }
+
+.segment-lens {
+    position: absolute;
+    inset: 2px auto 2px 2px;
+    border-radius: inherit;
+    z-index: 1;
+    pointer-events: none;
+    transition: transform var(--capillary-time, 0ms) var(--capillary-ease, linear);
+}
+
+.segment-lens[data-dragging] { transition: none; }
+.segment-lens > .glass-surface { --rim-width: 4px; --glass-depth: 7px; }

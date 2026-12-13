@@ -16,17 +16,27 @@ summary:focus-visible {
 .glass-action:disabled {
     cursor: default;
 }
-.glass-action:where([data-lens]) {
-    position: relative;
-    isolation: isolate;
-}
-@media (hover: hover) {
-    .glass-action:where(:hover:not(:disabled)) {
-        box-shadow:
-            inset 0 1px 1px rgb(255 255 255 / 0.64),
-            inset 0 -1px 1px rgb(39 57 85 / 0.2);
+// The optical pass and its contents scale together in the compositor.
+// Keep the surface in the top layer through native dialog dismissal.
+:is(.glass-dialog, .notification-card, .help-dropdown, .context-menu, .rheostat-overlay) {
+    transition: scale var(--opening), display var(--exit-time) allow-discrete,
+        overlay var(--exit-time) allow-discrete;
+
+    @starting-style { scale: .85 .55; }
+
+    &:is([hidden], dialog:not([open])) {
+        display: none !important;
+        pointer-events: none;
+        scale: .68 .32;
+        transition: scale var(--closing), display var(--exit-time) allow-discrete,
+            overlay var(--exit-time) allow-discrete;
+
+        > * {
+            opacity: 0;
+            transition: opacity var(--closing);
+        }
     }
 }
-.glass-action:where(:active:not(:disabled)) {
-    box-shadow: inset 0 1px 3px rgb(34 56 86 / 0.28);
-}
+
+.help-dropdown { transform-origin: top right; }
+.context-menu { transform-origin: top left; }

@@ -86,12 +86,17 @@ a {
     z-index: -1;
     pointer-events: none;
     border-radius: inherit;
-    opacity: 0;
-    transition: opacity 180ms ease-in-out;
+    > .glass-surface {
+        opacity: 0;
+        transform: scale(.98, .9);
+        transition: opacity var(--closing), transform var(--closing);
+    }
 
-    &.is-visible {
+    &.is-visible > .glass-surface {
         opacity: 1;
-        @starting-style { opacity: 0; }
+        transform: none;
+        transition: opacity var(--opening), transform var(--opening);
+        @starting-style { opacity: 0; transform: scale(.98, .9); }
     }
 }
 

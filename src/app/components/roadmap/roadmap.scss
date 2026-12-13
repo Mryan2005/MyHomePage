@@ -105,7 +105,7 @@
         margin-left: .6em;
         padding: .1em .5em;
         border-radius: 6px;
-        background: #eef2f6;
+        background: transparent;
         color: #526174;
         font-size: 16px;
     }
@@ -121,12 +121,12 @@
         padding: 8px;
         border: 1px solid #dde2e8;
         border-radius: 12px;
-        background: #f4f6f9;
+        background: transparent;
     }
 
-    .preferred-choice { border-color: #91b7ab; background: #edf5f1; }
+    .preferred-choice { border-color: #91b7ab; background: transparent; }
     .choice-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-    .roadmap-stage-summary { cursor: pointer; padding: 0; }
+    .roadmap-stage-summary { cursor: pointer; padding: 6px 10px; border-radius: 12px; }
     .roadmap-stage-summary h4 { display: inline; }
     .roadmap-stage-summary:focus-visible { outline: 2px solid #0867b5; outline-offset: 4px; border-radius: 4px; }
     .current-stage .roadmap-stage-summary h4 { color: #0867b5; }
@@ -177,7 +177,7 @@
         height: 32px;
         border: 1px solid #dce2e8;
         border-radius: 50%;
-        background: #f0f3f6;
+        background: transparent;
         cursor: pointer;
     }
 

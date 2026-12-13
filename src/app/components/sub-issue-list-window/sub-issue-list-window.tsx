@@ -1,3 +1,4 @@
+import {GlassSurface} from '../glass-surface/glass-surface';
 import {GlassButton, GlassPanel} from '../controls/glass-controls';
 import {useEffect, useMemo, useState} from 'react';
 import MarkdownIt from '@mryan2005/markdown-it-new';
@@ -69,6 +70,7 @@ export function Now() {
                 {allDiscussions.length === 0 ? <div className="empty">No Task found</div> : (
                     <div className="status-layout">
                         <aside aria-label="任务列表" className="list-panel">
+                            <GlassSurface variant="trim" />
                             <h1 className="list-title">
                                 {' 夜桜閑客最近过得怎么样了？ '}
                                 {lastUpdated ? (
@@ -110,6 +112,7 @@ export function Now() {
                                                 (getStatus(discussion) === 'Done' ? ' done' : '')
                                             ).trim()}
                                         >
+                                            <GlassSurface variant="trim" />
                                             {' '}
                                             {getStatus(discussion)}{' '}
                                         </span>
@@ -120,7 +123,9 @@ export function Now() {
                             </div>
                         </aside>
                         <article aria-label="任务详情" className="detail-panel">
+                            <GlassSurface variant="trim" />
                             <header className="detail-header">
+                                <GlassSurface variant="trim" />
                                 <h2>{selectedDiscussion?.title}</h2>
                                 <span
                                     className={(
@@ -137,6 +142,7 @@ export function Now() {
                                         (selectedDiscussion && getStatus(selectedDiscussion) === 'Done' ? ' done' : '')
                                     ).trim()}
                                 >
+                                    <GlassSurface variant="trim" />
                                     {' '}
                                     {selectedDiscussion ? getStatus(selectedDiscussion) : ''}{' '}
                                 </span>

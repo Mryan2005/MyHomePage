@@ -1,3 +1,5 @@
+import {GlassSurface} from '../glass-surface/glass-surface';
+import {useRetained} from '../controls/glass-spring';
 import {GlassButton, GlassMenu, GlassPanel, GlassSearch} from '../controls/glass-controls';
 import {useEffect, useState, type MouseEvent} from 'react';
 import {fileslist} from '../../data/files';
@@ -51,6 +53,7 @@ export function Files() {
     const [sortAsc, setSortAsc] = useState(true);
     const [searchText, setSearchText] = useState('');
     const [contextMenu, setContextMenu] = useState<ContextMenu | null>(null);
+    const menu = useRetained(contextMenu);
 
     useEffect(() => {
         let check: AbortController | undefined;
@@ -193,6 +196,7 @@ export function Files() {
             </noscript>
             <GlassPanel aria-label="共享文件" className="issue-window finder-window">
                 <header className="finder-titlebar">
+                    <GlassSurface variant="trim" />
                     <div className="traffic-lights">
                         <span className="tl tl-red" title="关闭" />
                         <span className="tl tl-yellow" title="最小化" />
@@ -321,6 +325,7 @@ export function Files() {
                 </header>
                 <div className="finder-body">
                     <aside aria-label="文件目录" className="finder-sidebar">
+                        <GlassSurface variant="trim" />
                         {groups.map((group) => (
                             <section key={group} className="sidebar-group">
                                 <div className="sidebar-group-title">{group}</div>
@@ -353,6 +358,7 @@ export function Files() {
                         ))}
                     </aside>
                     <section aria-label="目录内容" className="finder-content">
+                        <GlassSurface variant="trim" />
                         {viewMode === 'grid' ? (
                             <>
                                 <div className="finder-grid">
@@ -602,6 +608,7 @@ export function Files() {
                             <>
                                 <div className="finder-list">
                                     <div className="list-header">
+                                        <GlassSurface variant="trim" />
                                         <span>名称</span>
                                         <span>修改日期</span>
                                         <span>状态</span>
@@ -693,22 +700,24 @@ export function Files() {
                     </section>
                 </div>
                 <footer role="status" className="finder-statusbar">
+                    <GlassSurface variant="trim" />
                     <span>
                         {currentFiles.length}
                         {' 个项目'}
                     </span>
                     <span>{selectedFile ? '已选择「' + selectedFile + '」' : ''}</span>
                 </footer>
-                {contextMenu ? (
+                {menu ? (
                     <GlassMenu
+                        hidden={!contextMenu}
                         id="file-actions"
                         className="context-menu"
                         aria-label="文件菜单"
-                        style={{left: contextMenu.x, top: contextMenu.y}}
+                        style={{left: menu.x, top: menu.y}}
                         onKeyDown={(event) => {
                             if (event.key !== 'Escape') return;
                             event.stopPropagation();
-                            contextMenu.trigger.focus();
+                            menu.trigger.focus();
                             setContextMenu(null);
                         }}
                     >
@@ -723,7 +732,7 @@ export function Files() {
                         </GlassButton>
                         <div className="context-menu-separator" />
                         <div className="context-menu-item disabled">
-                            {contextMenu.entry.canOpen ? '可以打开' : '当前不可打开'}
+                            {menu.entry.canOpen ? '可以打开' : '当前不可打开'}
                         </div>
                     </GlassMenu>
                 ) : null}

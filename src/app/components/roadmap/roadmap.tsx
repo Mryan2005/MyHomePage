@@ -1,3 +1,4 @@
+import {GlassSurface} from '../glass-surface/glass-surface';
 import {GlassButton, GlassDialog, GlassLink} from '../controls/glass-controls';
 import {useRef, useState, type MouseEvent} from 'react';
 import {ROADMAP} from '../../data/roadmap';
@@ -21,6 +22,7 @@ export function Roadmap() {
     return (
         <div className="roadmap-host">
             <section className="roadmap" data-roadmap="" aria-label="路线图">
+                <GlassSurface variant="trim" />
                 <div className="roadmap-content">
                     {items.length ? (
                         <ol data-roadmap-items="" role="list">
@@ -39,8 +41,10 @@ export function Roadmap() {
                                         </span>
                                         <details className="roadmap-step-content" open={item.state === 'current'}>
                                             <summary className="roadmap-stage-summary">
+                                                <GlassSurface variant="lens" />
                                                 <h4 data-roadmap-step-title="">
                                                     <GlassButton
+                                                        lens={false}
                                                         className="event-title"
                                                         type="button"
                                                         aria-haspopup="dialog"
@@ -52,6 +56,7 @@ export function Roadmap() {
                                                 </h4>
                                                 {item.state ? (
                                                     <span className="roadmap-status">
+                                                        <GlassSurface variant="trim" />
                                                         {item.state === 'current'
                                                             ? '当前节点'
                                                             : item.state === 'past'
@@ -81,6 +86,7 @@ export function Roadmap() {
                 ref={eventDialog}
             >
                 <header className="event-dialog-header">
+                    <GlassSurface variant="trim" />
                     <h3 id="roadmap-event-title">{selectedEvent?.title}</h3>
                     <GlassButton
                         className="event-dialog-close"
@@ -98,6 +104,7 @@ export function Roadmap() {
 
                         {selectedEvent.state ? (
                             <span className="roadmap-status">
+                                <GlassSurface variant="trim" />
                                 {selectedEvent.state === 'current'
                                     ? '当前节点'
                                     : selectedEvent.state === 'past'
@@ -122,7 +129,7 @@ export function Roadmap() {
                                             <> {task.title} </>
                                         )}
 
-                                        {task.status ? <span className="roadmap-status">{task.status}</span> : null}
+                                        {task.status ? <span className="roadmap-status"><GlassSurface variant="trim" />{task.status}</span> : null}
 
                                         {task.description ? (
                                             <p className="task-description">{task.description}</p>
@@ -142,11 +149,12 @@ export function Roadmap() {
                                         : '')
                                 ).trim()}
                             >
+                                <GlassSurface variant="trim" />
                                 <div className="choice-header">
                                     <strong>{choice.title}</strong>
-                                    <span className="roadmap-status">{choice.label}</span>
+                                    <span className="roadmap-status"><GlassSurface variant="trim" />{choice.label}</span>
                                 </div>
-                                {choice.retrospective ? <span className="roadmap-status">回看补充的可能性</span> : null}
+                                {choice.retrospective ? <span className="roadmap-status"><GlassSurface variant="trim" />回看补充的可能性</span> : null}
 
                                 {choice.description ? <p className="task-description">{choice.description}</p> : null}
 

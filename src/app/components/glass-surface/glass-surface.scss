@@ -18,13 +18,13 @@
     mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     mask-composite: exclude;
 
-    box-shadow: inset 0 1px 1px rgb(255 255 255 / 52%),
-        inset 1px 0 2px rgb(255 255 255 / 18%),
-        inset -1px -1px 1px rgb(17 36 65 / 22%);
-
-    &.glass-lens {
-        box-shadow: inset 0 1px 1px rgb(255 255 255 / 70%), inset 0 -1px 1px rgb(255 255 255 / 32%);
+    > canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
     }
+    > svg { position: absolute; }
 }
 
 .reading-glass-layer > .glass-surface {
@@ -50,6 +50,24 @@
 // Compact controls have less space between their edge and their label.
 :is(.bar-surface, .footbar, .help-dropdown, .context-menu, .image-thumb) > .glass-surface,
 .glass-action[data-lens] > .glass-surface {
+    --rim-width: 3px;
+    --glass-depth: 7px;
+}
+
+// A single rim per surface. Low specificity preserves absolute or sticky
+// positioning on the controls that already own a containing block.
+:where(:has(> .glass-surface)) {
+    position: relative;
+    isolation: isolate;
+}
+.glass-surface {
+    corner-shape: inherit;
+}
+.glass-trim,
+.bar-content .barItemBox > .glass-surface {
     --rim-width: 2px;
-    --glass-depth: 5px;
+    --glass-depth: 4px;
+}
+:is(.photo-frame, .rheostat-dialog, .range-rail, .bar-track) > .glass-surface {
+    z-index: 2;
 }

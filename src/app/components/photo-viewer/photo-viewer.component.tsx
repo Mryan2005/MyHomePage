@@ -1,3 +1,4 @@
+import {GlassSurface} from '../glass-surface/glass-surface';
 import {GlassButton} from '../controls/glass-controls';
 import {useCallback, useEffect, useRef} from 'react';
 import {createPortal} from 'react-dom';
@@ -82,7 +83,10 @@ export function PhotoViewer({imageUrl, musicUrl, volume = 0.5, loop = true, onCl
             <GlassButton type="button" aria-label="关闭图片" className="close-btn" lens onClick={close}>
                 ✕
             </GlassButton>
-            <img src={imageUrl} alt="" />
+            <figure className="photo-frame">
+                <GlassSurface />
+                <img src={imageUrl} alt="" />
+            </figure>
         </section>,
         document.body,
     );

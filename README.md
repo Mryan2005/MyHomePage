@@ -2,7 +2,13 @@
 
 本项目使用 React 19、React Router 和 Vite。开发与构建需要 Node.js 20.19+、22.12+ 或 24.x。
 
-玻璃效果由项目内的 `GlassSurface` 实现。Canvas 根据圆角边缘的法线和斯涅尔定律生成位移图，SVG 只折射边缘，CSS 绘制高光。常驻面板中心透明，正文悬停时单独添加模糊。浏览器不支持 SVG 背景滤镜时保留透明边缘和高光。
+## 液态玻璃
+
+项目内的 `GlassSurface` 通过浏览器的 `backdrop-filter: url(#…)` 处理控件下方的实时合成画面。Canvas 只生成曲面位移、散射权重和反光，不读取网页截图或复制壁纸。中心由空心遮罩直接透出，SVG 在边缘按水的折射率 1.333 偏移采样，并按光程混合少量邻域散射。反光用菲涅耳系数、两束环境光和漫射天光近似。浏览器不支持 SVG 背景滤镜时保留透明中心与曲面反光。
+
+- `clear` 用于窗体，`lens` 用于受力控件，`trim` 用于窄边和标记。行内链接共用外层卡片。新增控件使用 `GlassButton`、`GlassPanel` 或 `GlassDialog`，自定义容器把 `GlassSurface` 作为直接子元素。
+- 按压和拖动沿用 Rayleigh–Lamb 二阶模态的阻尼响应，短边映射到有效半径，额外接触阻尼用于限制回弹。小控件按形变更新曲面和明暗，大面板复用位移图。展开、收合和归位使用同一响应曲线，轮廓和光学层同步缩放。系统开启减少动态效果时禁用回弹。
+- 物理依据包括 [Walter 等，2007](https://www.cs.cornell.edu/~srm/publications/EGSR07-btdf.pdf) 的微表面折射模型和 [Shiratori 等，式 1](https://arxiv.org/abs/2612.08740) 汇总的水滴振荡公式。这里使用屏幕空间和单模态近似，光源、接触阻尼和时间尺度均为界面参数。
 
 导航、文件菜单、搜索框和弹窗共用控件层。Wanderlist 的可拖动分段选择器改编自 [LeonardSEO/liquid-glass-react](https://github.com/LeonardSEO/liquid-glass-react/tree/33d4674/registry/glass)，并保留了 [MIT 许可](src/app/components/controls/LICENSE)。
 

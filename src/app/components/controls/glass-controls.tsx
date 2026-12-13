@@ -20,11 +20,10 @@ export function GlassDialog({className = '', children, ...props}: ComponentProps
     );
 }
 
-// Controls share their panel's lens. Only a standalone action or the current
-// navigation item gets its own lens, behind its label and hit target.
+// Inline text actions can opt out when their enclosing reading block owns the lens.
 export function GlassButton({
     className = '',
-    lens = false,
+    lens = true,
     children,
     ...props
 }: ComponentProps<'button'> & {lens?: boolean}) {
@@ -53,6 +52,7 @@ export function GlassSearch({value, onChange}: {value: string; onChange: (text: 
     const fieldId = useId();
     return (
         <div role="search" className="finder-search">
+            <GlassSurface variant="lens" />
             <label htmlFor={fieldId} aria-hidden="true">
                 <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.5">
                     <circle cx="7" cy="7" r="4.5" />

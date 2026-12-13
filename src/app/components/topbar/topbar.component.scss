@@ -40,6 +40,7 @@
     .bar-content::-webkit-scrollbar { display: none; }
 
     .bar-content .barItemBox {
+        border-radius: 999px;
         position: relative;
         cursor: pointer;
         white-space: nowrap;
@@ -112,7 +113,7 @@
     }
 
     .about-modal-close {
-        background: rgba(255, 255, 255, .46);
+        background: transparent;
         border: 1px solid rgba(255, 255, 255, .52);
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, .82);
     }
@@ -264,26 +265,20 @@
         isolation: isolate;
         pointer-events: none;
         border-radius: 999px;
-        scale: 1 .84;
-        transition: transform 240ms cubic-bezier(.22,.85,.24,1),
-                    width 240ms cubic-bezier(.22,.85,.24,1),
-                    scale 180ms ease;
+        transition: transform var(--capillary-time, 0ms) var(--capillary-ease, linear);
     }
 
     .nav-drop > .glass-surface {
         --rim-width: 6px;
+        --glass-depth: 7px;
     }
 
     .bar-content[data-hovering] .nav-drop {
         // Let the masked rim refract the navigation labels beneath it.
         z-index: 1;
-        transition-property: scale;
-        scale: 1 1;
+        transition: none;
     }
 
-    .bar-content[data-hovering]:has(.barItemBox:active) .nav-drop {
-        scale: 1 .92;
-    }
 
     .bar-content .barItemBox:hover {
         background: transparent;

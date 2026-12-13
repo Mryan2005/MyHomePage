@@ -2,7 +2,8 @@ import {cleanup, fireEvent, render, screen, waitFor} from '@testing-library/reac
 import {MemoryRouter} from 'react-router-dom';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {App} from './app';
-import {refraction} from './components/controls/lens-optics';
+import {illumination, ray} from './components/controls/lens-optics';
+import {advance, capillaryMode} from './components/controls/glass-spring';
 import {PhotoViewer} from './components/photo-viewer/photo-viewer.component';
 import type {GithubDiscussion} from './interfaces/github-discussion';
 
@@ -89,10 +90,34 @@ describe('homepage routing', () => {
         const glass = container.querySelector<HTMLElement>('.profile-layout .glass-clear');
         expect(glass?.querySelector('feDisplacementMap')).toBeTruthy();
         expect(glass?.querySelector('feGaussianBlur')).toBeNull();
-        expect(refraction(1, 5, 12, 1.5)).toBeGreaterThan(0);
-        expect(refraction(4.9, 5, 12, 1.5)).toBeLessThan(0.01);
-        expect(refraction(5, 5, 12, 1.5)).toBe(0);
-        expect(refraction(50, 5, 12, 1.5)).toBe(0);
+        expect(glass?.querySelector('feConvolveMatrix')).toBeTruthy();
+        expect(glass?.querySelector('canvas')).toBeTruthy();
+    });
+
+    it('preserves the plateau and scatters only a fraction of the refracted rim', () => {
+        const center = ray(50, 5, 12);
+        expect(center.offset).toBe(0);
+        expect(center.scatter).toBe(0);
+        expect(illumination(center, 1, 0).alpha).toBe(0);
+        expect(center.fresnel).toBeCloseTo(.0204, 3);
+        const edge = ray(1, 5, 12);
+        expect(edge.offset).toBeGreaterThan(2);
+        expect(edge.fresnel).toBeGreaterThan(center.fresnel);
+        expect(edge.scatter).toBeGreaterThan(0);
+        expect(edge.scatter).toBeLessThan(1);
+        expect(illumination(edge, -.6, -.8).intensity).toBeGreaterThan(illumination(edge, .6, .8).intensity);
+        expect(ray(4.9, 5, 12).offset).toBeLessThan(.01);
+    });
+
+    it('rebounds, dissipates energy and is independent of the frame step', () => {
+        const mode = capillaryMode(36);
+        const peak = advance(0, 0, 1, mode, Math.PI / mode.frequency);
+        expect(peak.value).toBeGreaterThan(1);
+        expect(advance(peak.value, peak.velocity, 0, mode, .7).value).toBeCloseTo(0, 4);
+        const first = advance(0, 0, 1, mode, .02);
+        const second = advance(first.value, first.velocity, 1, mode, .02);
+        expect(second.value).toBeCloseTo(advance(0, 0, 1, mode, .04).value, 10);
+        expect(capillaryMode(100).frequency).toBeLessThan(mode.frequency);
     });
     it.each(['/', '/help', '/unknown'])('redirects %s to Home', async (path) => {
         renderPage(path);

@@ -1,3 +1,4 @@
+import {GlassSurface} from '../glass-surface/glass-surface';
 import {GlassLink, GlassPanel} from '../controls/glass-controls';
 import {contactslist as contacts} from '../../data/contacts';
 import './sub-contact-list-window.scss';
@@ -10,6 +11,7 @@ export function Contact() {
                 <ul role="list" className="issue-list">
                     {contacts.map((contact) => (
                         <li key={contact.url} className="issue-row">
+                            <GlassSurface variant="lens" />
                             <GlassLink href={contact.url}>
                                 <span className="issue-title"> {contact.title} </span>
                             </GlassLink>
@@ -21,6 +23,7 @@ export function Contact() {
                                         (!contact.valid ? ' working' : '')
                                     ).trim()}
                                 >
+                                    <GlassSurface variant="trim" />
                                     {' '}
                                     {contact.valid ? 'Valid' : 'Not Valid'}{' '}
                                 </span>

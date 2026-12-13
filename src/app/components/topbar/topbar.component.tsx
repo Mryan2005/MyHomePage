@@ -4,8 +4,7 @@ import {Link, useLocation} from 'react-router-dom';
 import {useSite} from '../../services/site-state';
 import {pages} from '../../config/pages';
 import {closeOnDialogBackdrop} from '../dialog';
-import {useIsoLayoutEffect} from '../controls/glass-spring';
-import {dropletReflection} from '../controls/lens-optics';
+import {useIsoLayoutEffect, useRetained} from '../controls/glass-spring';
 import {GlassSurface} from '../glass-surface/glass-surface';
 import {HomeNotification} from './home-notification';
 import {Roadmap} from '../roadmap/roadmap';
@@ -105,6 +104,9 @@ export function Topbar() {
     const [showHelpMenu, setShowHelpMenu] = useState(false);
     const [about, setAbout] = useState<AboutPage>();
     const [wanderlistOpen, setWanderlistOpen] = useState(false);
+    const displayedAbout = useRetained(about ?? null);
+    const renderHelp = useRetained(showHelpMenu || null);
+    const renderWanderlist = useRetained(wanderlistOpen || null);
     const roadmapDialog = useRef<HTMLDialogElement>(null);
     const aboutDialog = useRef<HTMLDialogElement>(null);
     const helpButton = useRef<HTMLButtonElement>(null);
@@ -265,9 +267,9 @@ export function Topbar() {
                         className="nav-drop"
                         aria-hidden="true"
                         hidden={!drop}
-                        style={drop && {boxShadow: dropletReflection, width: drop.width, transform: `translateX(calc(var(--nav-pointer-x, ${drop.left + drop.width / 2}px) - 50%))`}}
+                        style={drop && {width: drop.width, transform: `translateX(calc(var(--nav-pointer-x, ${drop.left + drop.width / 2}px) - 50%))`}}
                     >
-                        <GlassSurface variant="lens" droplet />
+                        <GlassSurface variant="lens" />
                     </span>
                     {pages.map((page) => (
                         <Link
@@ -278,6 +280,7 @@ export function Topbar() {
                             aria-current={currentPage === page.path ? 'page' : undefined}
                             onClick={onPageClick}
                         >
+                            <GlassSurface variant="trim" />
                             <span className={page.path === 'home' ? 'bar_title bar_p' : 'bar_p'}>{page.label}</span>
                         </Link>
                     ))}
@@ -355,8 +358,9 @@ export function Topbar() {
                     )}
                 </nav>
                 <HomeNotification />
-                {showHelpMenu && (
+                {renderHelp && (
                     <GlassMenu
+                        hidden={!showHelpMenu}
                         id="help-actions"
                         aria-label="Help"
                         className="help-dropdown"
@@ -375,7 +379,7 @@ export function Topbar() {
                     </GlassMenu>
                 )}
             </header>
-            {isTravelPage && wanderlistOpen && <Wanderlist visible onClose={() => setWanderlistOpen(false)} />}
+            {isTravelPage && renderWanderlist && <Wanderlist visible={wanderlistOpen} onClose={() => setWanderlistOpen(false)} />}
             <GlassDialog
                 className="about-modal roadmap-modal"
                 id="roadmap-modal"
@@ -385,6 +389,7 @@ export function Topbar() {
                 ref={roadmapDialog}
             >
                 <header className="about-modal-header">
+                    <GlassSurface variant="trim" />
                     <h3 id="roadmap-title">roadmap</h3>
                     <GlassButton
                         className="about-modal-close"
@@ -408,10 +413,11 @@ export function Topbar() {
                 onClose={() => setAbout(undefined)}
                 onClick={closeOnDialogBackdrop}
             >
-                {about && (
+                {displayedAbout && (
                     <>
                         <header className="about-modal-header">
-                            <h3 id="about-title">{about.title}</h3>
+                            <GlassSurface variant="trim" />
+                            <h3 id="about-title">{displayedAbout.title}</h3>
                             <GlassButton
                                 className="about-modal-close"
                                 type="button"
@@ -421,7 +427,7 @@ export function Topbar() {
                                 ✕
                             </GlassButton>
                         </header>
-                        <div className="about-modal-body">{about.body}</div>
+                        <div className="about-modal-body">{displayedAbout.body}</div>
                     </>
                 )}
             </GlassDialog>

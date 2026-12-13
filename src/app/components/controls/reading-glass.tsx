@@ -1,17 +1,25 @@
 import {useCallback, useEffect, useLayoutEffect, useState} from 'react';
 import {createPortal} from 'react-dom';
+import {capillaryEase, exitMs} from './glass-spring';
 import {GlassSurface} from '../glass-surface/glass-surface';
 
 const blocks = [
     '.profile-heading', '.intro-text', '.issue-row', '.body-text', '.detail-header', '.finder-search',
-    '.sidebar-item', '.file-item', '.list-row', '.context-menu-item', '.glass-segmented__item',
+    '.sidebar-item', '.file-item', '.list-row', '.context-menu-item',
     '.wanderlist-header hgroup', '.destination-card', '.about-modal-body', '.footbar a',
-    '.legend-item', '.panel-header', '.rheostat-header', '.event-title', '.task-description',
+    '.legend-item', '.panel-header', '.rheostat-header', '.task-description',
 ].join(',');
 
 // A single foreground also covers the home article's lists and inline links.
 const readingText = `:is(.profile-content-panel, ${blocks})`;
-const readingStyles = `#root :is(${readingText}, ${readingText} *):not(#topbar *, .reading-glass-layer, .reading-glass-layer *) {
+const opening = capillaryEase(80);
+const closing = capillaryEase(32);
+const readingStyles = `:root {
+    --opening: ${opening.duration}s ${opening.easing};
+    --closing: ${exitMs}ms ${closing.easing};
+    --exit-time: ${exitMs}ms;
+}
+#root :is(${readingText}, ${readingText} *):not(#topbar *, .reading-glass-layer, .reading-glass-layer *) {
     color: var(--reading-ink, inherit) !important;
 }`;
 
@@ -89,6 +97,11 @@ export function ReadingGlass() {
             const node = event.type === 'pointerout' ? event.relatedTarget : event.target;
             const block = event.pointerType === 'mouse' && node instanceof Element && node.closest('#root') &&
                 !node.closest('#topbar') ? node.closest<HTMLElement>(blocks) : null;
+            // Controls with a permanent optical pass must not get a second rim.
+            if (block?.querySelector(':scope > .glass-surface')) {
+                setActive(null);
+                return;
+            }
             setActive(block);
             if (block) {
                 const id = ++nextId;
@@ -115,10 +128,6 @@ function ReadingLayer({block, active, remove}: {
     active: boolean;
     remove: (block: HTMLElement) => void;
 }) {
-    const [blur, setBlur] = useState(0);
-    const compactLens = block.matches(':is(.works-window, .contact-window) .issue-row');
-    const tint = compactLens ? 'transparent' : 'rgba(255,255,255,.16)';
-    const blurRatio = compactLens ? .05 : .02;
     useEffect(() => {
         if (active) return;
         // Also clean up detached targets, which cannot emit transitionend.
@@ -126,24 +135,16 @@ function ReadingLayer({block, active, remove}: {
         return () => window.clearTimeout(timeout);
     }, [active, block, remove]);
     useLayoutEffect(() => {
-        const update = () => {
-            const {width, height} = block.getBoundingClientRect();
-            setBlur(Math.min(width, height) * blurRatio);
-        };
         block.classList.add('reading-glass-active');
         if (getComputedStyle(block).position === 'static') block.classList.add('reading-glass-position');
-        update();
-        const observer = new ResizeObserver(update);
-        observer.observe(block);
         return () => {
-            observer.disconnect();
             block.classList.remove('reading-glass-active', 'reading-glass-position');
         };
-    }, [block, blurRatio]);
+    }, [block]);
 
     return (
         <span className={active ? 'reading-glass-layer is-visible' : 'reading-glass-layer'}
-            style={{backgroundColor: tint, backdropFilter: 'blur(' + blur + 'px)'}} aria-hidden="true">
+            aria-hidden="true">
             <GlassSurface />
         </span>
     );

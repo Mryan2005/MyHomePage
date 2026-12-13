@@ -18,8 +18,3 @@
     }
 
 }
-
-// Keep the map mounted so closing the destination list restores its camera.
-#root:has(.wanderlist-modal[open]) .travel-window {
-    visibility: hidden;
-}

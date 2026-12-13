@@ -1,5 +1,6 @@
 'use client';
 
+import {GlassSurface} from '../glass-surface/glass-surface';
 import {type CSSProperties, type KeyboardEvent, type ReactNode, useState} from 'react';
 
 export type GlassSegmentedControlItem = {
@@ -35,6 +36,7 @@ export function GlassSegmentedControl({
     const [uncontrolled, setUncontrolled] = useState(defaultValue ?? items[0]?.value);
     const current = valueProp ?? uncontrolled;
 
+    const [drag, setDrag] = useState<number | null>(null);
     const count = items.length;
     const activeIndex = Math.max(
         0,
@@ -76,6 +78,14 @@ export function GlassSegmentedControl({
             aria-disabled={disabled || undefined}
             className={['glass-segmented', className].filter(Boolean).join(' ')}
             style={{...style, gridTemplateColumns: `repeat(${count}, 1fr)`}}
+            onPointerMove={event => {
+                const group = event.currentTarget;
+                if (!group.hasPointerCapture(event.pointerId)) return;
+                const rect = group.getBoundingClientRect();
+                const index = (event.clientX - rect.left - 2) * count / (rect.width - 4) - .5;
+                setDrag(Math.max(0, Math.min(index, count - 1)));
+            }}
+            onLostPointerCapture={() => setDrag(null)}
             onPointerDown={event => {
                 if (!disabled && event.isPrimary && event.button === 0 &&
                     (event.target as Element).closest('button:enabled')) {
@@ -89,6 +99,11 @@ export function GlassSegmentedControl({
                 if (radio && group.contains(radio)) select(Number(radio.getAttribute('data-index')));
             }}
         >
+            <GlassSurface variant="trim" />
+            <span aria-hidden="true" className="segment-lens" data-dragging={drag !== null || undefined}
+                style={{width: `calc((100% - 4px) / ${count})`, transform: `translateX(${100 * (drag ?? activeIndex)}%)`}}>
+                <GlassSurface variant="lens" />
+            </span>
             {items.map((item, index) => {
                 const selected = item.value === current;
                 return (

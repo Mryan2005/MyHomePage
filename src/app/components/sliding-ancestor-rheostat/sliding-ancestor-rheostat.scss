@@ -33,24 +33,13 @@
         padding: clamp(18px, 2vw, 30px) clamp(22px, 4vw, 64px);
         color: #eee7dd;
         font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
-        background: #130b22;
+        background: transparent;
         border: 1px solid rgba(202, 179, 255, .22);
         border-radius: 28px;
         box-shadow: 0 34px 110px rgba(0, 0, 0, .74), inset 0 1px 0 rgba(255, 255, 255, .07);
     }
 
-    .rheostat-dialog::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        z-index: 0;
-        pointer-events: none;
-        background:
-            radial-gradient(600px 390px at 50% 43%, color-mix(in srgb, var(--rank-accent) 13%, #25133b), transparent 72%),
-            linear-gradient(180deg, #10081d 0%, #170c29 68%, #12091f 100%);
-    }
-
-    .rheostat-dialog > * { position: relative; z-index: 1; }
+    .rheostat-dialog > :not(.glass-surface) { position: relative; z-index: 1; }
 
     .rheostat-close {
         position: absolute;
@@ -62,7 +51,7 @@
         border: 1px solid rgba(239, 230, 214, .22);
         border-radius: 50%;
         color: #efe6d6;
-        background: #2d2140;
+        background: transparent;
         cursor: pointer;
         display: grid;
         place-items: center;
@@ -181,7 +170,7 @@
         padding: 5px 9px;
         border-radius: 999px;
         color: #fff8e8;
-        background: #130b22;
+        background: transparent;
         font-size: 8px;
         letter-spacing: .12em;
     }
@@ -247,7 +236,7 @@
         height: 9px;
         overflow: hidden;
         border-radius: 999px;
-        background: #3d3547;
+        background: transparent;
         box-shadow: 0 0 14px rgba(138, 155, 255, .18);
         transform: translateY(-50%);
     }

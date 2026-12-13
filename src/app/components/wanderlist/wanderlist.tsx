@@ -1,3 +1,4 @@
+import {GlassSurface} from '../glass-surface/glass-surface';
 import {GlassButton, GlassDialog} from '../controls/glass-controls';
 import {GlassSegmentedControl} from '../controls/glass-segmented-control';
 import {useEffect, useRef, useState} from 'react';
@@ -39,6 +40,7 @@ function DestinationGroup({
             <ul>
                 {entries.map((place) => (
                     <li key={place.id} className="destination-card">
+                        <GlassSurface variant="lens" />
                         {place.image && (
                             <img
                                 className="destination-image"
@@ -99,6 +101,7 @@ export function Wanderlist({visible, onClose}: {visible: boolean; onClose: () =>
             ref={wanderlistDialog}
         >
             <header className="wanderlist-header">
+                <GlassSurface variant="trim" />
                 <hgroup>
                     <h2 id="wanderlist-title">Wanderlist</h2>
                     <p id="wanderlist-description">Places I've been. Places I dream of.</p>

@@ -108,6 +108,7 @@ export function SlidingAncestorRheostat() {
             }}
         >
             <section className="rheostat-dialog" style={{'--rank-accent': selectedRank.accent} as CSSProperties}>
+                <GlassSurface variant="clear" />
                 <GlassButton
                     className="rheostat-close"
                     aria-label="关闭滑动变祖器"
@@ -125,6 +126,7 @@ export function SlidingAncestorRheostat() {
                         <p className="rheostat-en">Sliding Ancestor Rheostat</p>
                     </hgroup>
                     <div className="rheostat-meter">
+                        <GlassSurface variant="trim" />
                         <span>祖气强度</span>
                         <strong>
                             {intensity} <em>Ω</em>
@@ -173,6 +175,7 @@ export function SlidingAncestorRheostat() {
                 <section className="rheostat-instrument" aria-label="祖级选择器">
                     <div className="range-wrap">
                         <div className="range-rail" aria-hidden="true">
+                            <GlassSurface variant="trim" />
                             <span className="range-fill" style={{width: progress + '%'}} />
                         </div>
                         <input

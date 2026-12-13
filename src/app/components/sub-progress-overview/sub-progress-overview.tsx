@@ -1,3 +1,4 @@
+import {GlassSurface} from '../glass-surface/glass-surface';
 import {Fragment, useEffect, useRef, useState} from 'react';
 import {getDiscussions, getProgressSegments} from '../../services/discussions';
 import {useSite} from '../../services/site-state';
@@ -49,6 +50,7 @@ export function ProgressOverview() {
             onClose={() => setShowProgress(false)}
         >
             <header className="panel-header">
+                <GlassSurface variant="trim" />
                 <h2 id="progress-title">Life Progress</h2>
                 <GlassButton
                     autoFocus
@@ -76,6 +78,7 @@ export function ProgressOverview() {
             {!loading && !error ? (
                 <div className="panel-body">
                     <div className="bar-track">
+                        <GlassSurface variant="trim" />
                         {segments.map((seg) => (
                             <Fragment key={seg.key}>
                                 {seg.pct > 0 ? (
@@ -91,6 +94,7 @@ export function ProgressOverview() {
                     <div className="legend">
                         {segments.map((seg) => (
                             <div key={seg.key} className="legend-item">
+                                <GlassSurface variant="lens" />
                                 <span className="legend-dot" style={{backgroundColor: seg.color}} />
                                 <span className="legend-label" style={{fontWeight: seg.key === 'done' ? '' : '600'}}>
                                     {seg.label}

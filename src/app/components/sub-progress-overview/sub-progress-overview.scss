@@ -146,7 +146,7 @@
     .legend-pct { color: var(--liquid-muted); }
     .close-btn { border: 1px solid transparent; }
     .close-btn:hover { border-color: rgba(255, 255, 255, .62); background: rgba(255, 255, 255, .44); }
-    .bar-track { padding: 2px; height: 14px; background: rgba(255, 255, 255, .40); box-shadow: inset 0 1px 4px rgba(22, 51, 87, .10); }
+    .bar-track { padding: 2px; height: 14px; background: transparent; }
     .bar-segment { border-radius: 5px !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .42); }
-    .legend-item { padding: 7px 9px; border-radius: 11px; background: rgba(255, 255, 255, .20); border: 1px solid rgba(255, 255, 255, .28); }
+    .legend-item { padding: 7px 9px; border-radius: 11px; background: transparent; border: 1px solid rgba(255, 255, 255, .28); }
 }

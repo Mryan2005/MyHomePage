@@ -1,60 +1,54 @@
-'use client';
+import {useEffect, useLayoutEffect, useState} from 'react';
 
-import {useCallback, useEffect, useLayoutEffect, useMemo, useRef} from 'react';
-
-export type SpringConfig = {stiffness: number; damping: number};
-export type Spring = {value: number; velocity: number; target: number};
-
-export const createSpring = (value = 0): Spring => ({value, velocity: 0, target: value});
-
-/** Advances a spring by `dt` seconds in two half steps, which keeps stiff springs stable at low frame rates. */
-export function stepSpring(spring: Spring, config: SpringConfig, dt: number) {
-    for (let i = 0; i < 2; i++) {
-        const h = dt / 2;
-        spring.velocity += (-config.stiffness * (spring.value - spring.target) - config.damping * spring.velocity) * h;
-        spring.value += spring.velocity * h;
-    }
-}
-
-export const isSettled = (spring: Spring, distance: number, speed: number) =>
-    Math.abs(spring.value - spring.target) <= distance && Math.abs(spring.velocity) <= speed;
-
-/** Puts a spring at rest on `value` (default: its target). */
-export function snapSpring(spring: Spring, value = spring.target) {
-    spring.value = spring.target = value;
-    spring.velocity = 0;
-}
-
+export const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 export const prefersReducedMotion = () =>
     typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+// Rayleigh–Lamb mode l=2. Effective radius maps CSS size to millimetres;
+// contact losses dominate the small bulk viscosity of water on this UI.
+export function capillaryMode(shortSide: number) {
+    const radius = .006 + Math.min(120, shortSide) * .000025;
+    const omega2 = 8 * .072 / (998 * radius ** 3);
+    const decay = 5 * 1e-6 / radius ** 2 + .59 * Math.sqrt(omega2);
+    return {decay, frequency: Math.sqrt(omega2 - decay ** 2)};
+}
 
-/** Calls `frame(dt)` on every animation frame from `start()` until it returns false. */
-export function useAnimationFrames(frame: (dt: number) => boolean) {
-    const latest = useRef(frame);
-    latest.current = frame;
-    const id = useRef(0);
-    const last = useRef(0);
+export type Mode = ReturnType<typeof capillaryMode>;
+export function advance(value: number, velocity: number, target: number, mode: Mode, seconds: number) {
+    const {decay, frequency} = mode;
+    const a = value - target;
+    const b = (velocity + decay * a) / frequency;
+    const cos = Math.cos(frequency * seconds);
+    const sin = Math.sin(frequency * seconds);
+    const envelope = Math.exp(-decay * seconds);
+    const offset = envelope * (a * cos + b * sin);
+    return {
+        value: target + offset,
+        velocity: frequency * envelope * (b * cos - a * sin) - decay * offset,
+    };
+}
 
-    const loop = useCallback((now: number) => {
-        const dt = Math.min(0.032, (now - last.current) / 1000 || 0.016);
-        last.current = now;
-        id.current = latest.current(dt) ? requestAnimationFrame(loop) : 0;
-    }, []);
+// Sample the same step response for compositor-driven motion and snapping.
+export function capillaryEase(shortSide: number) {
+    const mode = capillaryMode(shortSide);
+    const duration = 6 / mode.decay;
+    const samples = Array.from({length: 40}, (_, i) =>
+        advance(0, 0, 1, mode, duration * i / 40).value.toFixed(4));
+    return {duration, easing: 'linear(' + samples.join(',') + ',1)'};
+}
 
-    const start = useCallback(() => {
-        if (id.current) return;
-        last.current = performance.now();
-        id.current = requestAnimationFrame(loop);
-    }, [loop]);
+export const exitMs = 190;
 
-    const stop = useCallback(() => {
-        cancelAnimationFrame(id.current);
-        id.current = 0;
-    }, []);
-
-    useEffect(() => stop, [stop]);
-
-    return useMemo(() => ({start, stop}), [start, stop]);
+// Keep the closing surface alive while native display/overlay transitions run.
+export function useRetained<T>(current: T | null) {
+    const [last, setLast] = useState(current);
+    useEffect(() => {
+        if (current !== null || prefersReducedMotion()) {
+            setLast(current);
+            return;
+        }
+        const timer = window.setTimeout(() => setLast(null), exitMs + 32);
+        return () => window.clearTimeout(timer);
+    }, [current]);
+    return current ?? last;
 }
