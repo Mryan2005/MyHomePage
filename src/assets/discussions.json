@@ -76,6 +76,28 @@
     }
   },
   {
+    "title": "我想把独步吟客的plugin开发完",
+    "url": "https://github.com/Mryan2005/MyHomePage/discussions/117",
+    "createdAt": "2026-12-13T15:04:41Z",
+    "closed": false,
+    "body": "我想把独步吟客的plugin开发完",
+    "category": {
+      "name": "Announcements"
+    },
+    "author": {
+      "login": "Mryan2005"
+    },
+    "labels": [
+      {
+        "name": "Pause"
+      }
+    ],
+    "progress": {
+      "total": 0,
+      "completed": 0
+    }
+  },
+  {
     "title": "考研结束后，我一定会干的事情",
     "url": "https://github.com/Mryan2005/MyHomePage/discussions/88",
     "createdAt": "2026-10-06T05:08:52Z",
