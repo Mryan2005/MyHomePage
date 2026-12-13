@@ -270,8 +270,8 @@
                     scale 180ms ease;
     }
 
-    .nav-drop > .lg.glass-surface {
-        --lg-bezel: 6px;
+    .nav-drop > .glass-surface {
+        --rim-width: 6px;
     }
 
     .bar-content[data-hovering] .nav-drop {

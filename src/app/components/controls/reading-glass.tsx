@@ -1,7 +1,6 @@
 import {useCallback, useEffect, useLayoutEffect, useState} from 'react';
 import {createPortal} from 'react-dom';
-import {LiquidGlass} from '@vepando/liquid-glass-react';
-import {clearOptics} from './lens-optics';
+import {GlassSurface} from '../glass-surface/glass-surface';
 
 const blocks = [
     '.profile-heading', '.intro-text', '.issue-row', '.body-text', '.detail-header', '.finder-search',
@@ -142,7 +141,10 @@ function ReadingLayer({block, active, remove}: {
         };
     }, [block, blurRatio]);
 
-    return <LiquidGlass render={<span />} className={active ? 'reading-glass-layer is-visible' : 'reading-glass-layer'}
-        {...clearOptics} profile={compactLens ? "circle" : clearOptics.profile} variant="clear" bezel={4} thickness={9} blur={blur}
-        tint={tint} aria-hidden="true" />;
+    return (
+        <span className={active ? 'reading-glass-layer is-visible' : 'reading-glass-layer'}
+            style={{backgroundColor: tint, backdropFilter: 'blur(' + blur + 'px)'}} aria-hidden="true">
+            <GlassSurface />
+        </span>
+    );
 }

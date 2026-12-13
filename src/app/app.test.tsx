@@ -2,6 +2,7 @@ import {cleanup, fireEvent, render, screen, waitFor} from '@testing-library/reac
 import {MemoryRouter} from 'react-router-dom';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {App} from './app';
+import {refraction} from './components/controls/lens-optics';
 import {PhotoViewer} from './components/photo-viewer/photo-viewer.component';
 import type {GithubDiscussion} from './interfaces/github-discussion';
 
@@ -85,9 +86,13 @@ describe('homepage routing', () => {
 
     it('renders the clear glass material without blur or tint', () => {
         const {container} = renderPage('/home');
-        const glass = container.querySelector<HTMLElement>('.profile-layout .lg--clear');
-        expect(glass?.style.getPropertyValue('--lg-blur')).toBe('0px');
-        expect(glass?.style.getPropertyValue('--lg-tint')).toBe('transparent');
+        const glass = container.querySelector<HTMLElement>('.profile-layout .glass-clear');
+        expect(glass?.querySelector('feDisplacementMap')).toBeTruthy();
+        expect(glass?.querySelector('feGaussianBlur')).toBeNull();
+        expect(refraction(1, 5, 12, 1.5)).toBeGreaterThan(0);
+        expect(refraction(4.9, 5, 12, 1.5)).toBeLessThan(0.01);
+        expect(refraction(5, 5, 12, 1.5)).toBe(0);
+        expect(refraction(50, 5, 12, 1.5)).toBe(0);
     });
     it.each(['/', '/help', '/unknown'])('redirects %s to Home', async (path) => {
         renderPage(path);

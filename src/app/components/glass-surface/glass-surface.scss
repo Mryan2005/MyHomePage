@@ -1,9 +1,6 @@
-.lg.glass-surface {
-    --lg-bezel: 5px;
-    --lg-thickness: 12px;
-    --lg-brightness: 1;
-    --lg-shadow: none;
-    --lg-inner-shadow: none;
+.glass-surface {
+    --rim-width: 5px;
+    --glass-depth: 12px;
 
     position: absolute;
     inset: 0;
@@ -17,36 +14,42 @@
     // Composite the optical pass only around the curved rim. The plateau
     // exposes the original backdrop pixels, even on high-density displays.
     box-sizing: border-box;
-    padding: var(--lg-bezel);
+    padding: var(--rim-width);
     mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     mask-composite: exclude;
 
-    &.lg--fallback {
-        // Keep the fallback clear too. Only Chromium supports SVG backdrop refraction.
-        --lg-backdrop-override: none;
-    }
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 52%),
+        inset 1px 0 2px rgb(255 255 255 / 18%),
+        inset -1px -1px 1px rgb(17 36 65 / 22%);
 
-    .lg__tint {
-        display: none;
+    &.glass-lens {
+        box-shadow: inset 0 1px 1px rgb(255 255 255 / 70%), inset 0 -1px 1px rgb(255 255 255 / 32%);
     }
+}
+
+.reading-glass-layer > .glass-surface {
+    --rim-width: 4px;
+    --glass-depth: 9px;
+    z-index: 0;
+    corner-shape: inherit;
 }
 
 // The filter samples the photograph or map where it reaches the panel edge.
 // Its hollow mask keeps text and the flat interior outside the optical pass.
-:is(.glass-panel, .glass-dialog) > .lg.glass-surface {
+:is(.glass-panel, .glass-dialog) > .glass-surface {
     z-index: 4;
 }
 
 @media (max-width: 700px) {
-    .lg.glass-surface {
-        --lg-bezel: 4px;
-        --lg-thickness: 9px;
+    .glass-surface {
+        --rim-width: 4px;
+        --glass-depth: 9px;
     }
 }
 
 // Compact controls have less space between their edge and their label.
-:is(.bar-surface, .footbar, .help-dropdown, .context-menu, .image-thumb) > .lg.glass-surface,
-.glass-action[data-lens] > .lg.glass-surface {
-    --lg-bezel: 2px;
-    --lg-thickness: 5px;
+:is(.bar-surface, .footbar, .help-dropdown, .context-menu, .image-thumb) > .glass-surface,
+.glass-action[data-lens] > .glass-surface {
+    --rim-width: 2px;
+    --glass-depth: 5px;
 }

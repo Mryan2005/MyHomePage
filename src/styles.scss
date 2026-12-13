@@ -40,7 +40,7 @@ body[data-white-ink] {
     --liquid-muted: white;
 
     // Include secondary labels and dialog text without recoloring artwork or glass filters.
-    #root :where(:not(svg, svg *, .lg, .lg *)),
+    #root :where(:not(svg, svg *, .glass-surface, .glass-surface *)),
     #root input::placeholder {
         color: var(--reading-ink);
     }
@@ -80,7 +80,7 @@ a {
 
 .reading-glass-position { position: relative; }
 .reading-glass-active { isolation: isolate; }
-.lg.reading-glass-layer {
+.reading-glass-layer {
     position: absolute;
     inset: 0;
     z-index: -1;
@@ -93,10 +93,6 @@ a {
         opacity: 1;
         @starting-style { opacity: 0; }
     }
-
-    --lg-shadow: none;
-    --lg-inner-shadow: none;
-    --lg-brightness: 1;
 }
 
 .home-window :is(.profile-heading, .intro-text) > .reading-glass-layer,

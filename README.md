@@ -2,7 +2,7 @@
 
 本项目使用 React 19、React Router 和 Vite。开发与构建需要 Node.js 20.19+、22.12+ 或 24.x。
 
-各页面共用 `GlassSurface` 组件，通过 [@vepando/liquid-glass-react](https://www.npmjs.com/package/@vepando/liquid-glass-react) 渲染边缘折射和反光。使用透明色和 `0px` 模糊。支持 SVG 背景滤镜的浏览器显示折射，其余浏览器显示透明边缘。
+玻璃效果由项目内的 `GlassSurface` 实现。Canvas 根据圆角边缘的法线和斯涅尔定律生成位移图，SVG 只折射边缘，CSS 绘制高光。常驻面板中心透明，正文悬停时单独添加模糊。浏览器不支持 SVG 背景滤镜时保留透明边缘和高光。
 
 导航、文件菜单、搜索框和弹窗共用控件层。Wanderlist 的可拖动分段选择器改编自 [LeonardSEO/liquid-glass-react](https://github.com/LeonardSEO/liquid-glass-react/tree/33d4674/registry/glass)，并保留了 [MIT 许可](src/app/components/controls/LICENSE)。
 

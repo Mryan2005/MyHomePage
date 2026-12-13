@@ -57,9 +57,9 @@
             transform: translateX(55px);
         }
 
-        > .lg.glass-surface {
-            --lg-bezel: 3px;
-            --lg-thickness: 7px;
+        > .glass-surface {
+            --rim-width: 3px;
+            --glass-depth: 7px;
         }
 
         strong {

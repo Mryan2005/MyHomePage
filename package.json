@@ -14,10 +14,8 @@
   "private": true,
   "dependencies": {
     "@mryan2005/markdown-it-new": "^15.11.0",
-    "@vepando/liquid-glass-react": "1.3.0",
     "compression": "^1.8.1",
     "express": "^5.1.0",
-    "octokit": "^5.0.5",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.13.0"
