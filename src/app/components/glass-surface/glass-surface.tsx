@@ -35,7 +35,7 @@ export function GlassSurface({variant = 'clear'}: {variant?: 'clear' | 'lens' | 
             const radius = parseFloat(corner) * (corner.endsWith('%') ? shortSide / 100 : 1);
             const rim = Math.min(shortSide / 2, parseFloat(style.getPropertyValue('--rim-width')));
             const depth = parseFloat(style.getPropertyValue('--glass-depth'));
-            const size = [width, height, radius, rim, depth, exponent].join('/');
+            const size = [window.devicePixelRatio, width, height, radius, rim, depth, exponent].join('/');
             if (size === lastSize) return;
             lastSize = size;
             detach?.();
@@ -48,19 +48,18 @@ export function GlassSurface({variant = 'clear'}: {variant?: 'clear' | 'lens' | 
                 displacement.current?.setAttribute('scale', String(2 * depth));
                 node.style.backdropFilter = 'url(#' + id + ')';
             }
-            if (optics && host.matches('.profile-layout, .status-window, :is(.works-window, .contact-window) :is(.issue-window, .issue-row)')) {
-                backdrop = registerBackdrop(node, optics.map, Math.max(radius, rim) + 1, depth);
+            const local = host.matches('.profile-content-panel .reading-glass-layer');
+            if (optics && (local || host.matches('.profile-layout, .status-window, :is(.works-window, .contact-window) :is(.issue-window, .issue-row)'))) {
+                backdrop = registerBackdrop(node, optics.map, Math.max(radius, rim) + 1, depth, local);
             }
             if (variant === 'lens' || host.matches('.nav-drop, .footbar, .notification-card, .reading-glass-layer, [role="group"]')) {
                 if (host.matches('.nav-drop, .segment-lens')) setResponse(host, shortSide);
                 detach = attachPressure(node, strain => {
-                    // The surface transform stretches both maps together.
-                    // Vary optical depth without encoding a new image per frame.
+                    // Scale both optical maps together without invalidating SVG filters.
                     const thickness = 1 / (1 + strain);
                     backdrop?.stretch(1 + strain);
-                    displacement.current?.setAttribute('scale', String(2 * depth * thickness));
                     canvas.style.opacity = thickness < 1 ? String(thickness) : '';
-                });
+                }, !backdrop || local);
             }
         };
         const observer = new ResizeObserver(update);

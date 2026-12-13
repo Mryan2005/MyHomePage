@@ -48,15 +48,19 @@ it('keeps the SVG backdrop when WebGL 2 is unavailable', () => {
     const node = document.createElement('span');
     node.style.backdropFilter = 'url(#rim)';
     panel.append(node);
+    document.body.append(panel);
+    const fading = registerBackdrop(document.createElement('span'), {} as ImageData, 4, 9, true);
     const surface = registerBackdrop(node, {} as ImageData, 5, 12);
     setWallpaperTexture(new Image());
     try {
         request.mock.calls[0][0](16);
         expect(context).toHaveBeenCalledWith('webgl2', expect.anything());
-        expect(node.hasAttribute('data-webgl')).toBe(false);
+        expect(node.hasAttribute('data-gpu')).toBe(false);
         expect(node.style.backdropFilter).toBe('url(#rim)');
         expect(panel.querySelector('canvas')).toBeNull();
     } finally {
+        fading.remove();
+        panel.remove();
         surface.remove();
         setWallpaperTexture();
     }

@@ -6,9 +6,11 @@
 
 项目内的 `GlassSurface` 默认通过浏览器的 `backdrop-filter: url(#…)` 处理控件下方的实时合成画面。中心由空心遮罩直接透出，边缘按水的折射率 1.333 偏移采样。Canvas 生成位移图时，根据光程对曲面法线方向的相邻光线做加权平均来近似散射。这样浏览器每帧只需用一次 SVG 位移滤镜采样下层画面。反光用菲涅耳系数、两束环境光和漫射天光近似。浏览器不支持 SVG 背景滤镜时保留透明中心与曲面反光。
 
-- 首页、近况、作品和联系页面中直接贴着固定壁纸的窗体，以及作品和联系卡片，共用一个 WebGL 2 画布。着色器只处理边缘，按壁纸的居中覆盖比例和控件的屏幕坐标采样。滚动、尺寸或受力变化时按帧合并绘制，静止时停止。WebGL 不可用、上下文丢失或壁纸布局不匹配时自动回退到 SVG。导航水珠、通知和访达侧栏始终采样下方实时合成的内容。
+- 首页、近况、作品和联系页面中直接覆盖固定壁纸的窗体和卡片优先使用 WebGPU。WGSL 着色器按屏幕坐标和壁纸的居中覆盖比例采样，只绘制曲面边缘。首页正文悬停时单独绘制段落边缘，滚动时更新采样位置。导航水珠、通知和访达侧栏通过 SVG 采样实时合成的下层内容。
+- WebGPU 需要安全上下文和可用的硬件适配器。缺少支持、使用软件适配器或设备丢失时回退到 WebGL 2，再回退到 SVG。可在开发者工具中查看主窗体 `canvas.glass-backdrop` 的 `data-backend` 属性，确认使用的是 `webgpu` 还是 `webgl2`。
+- WebAssembly 批量计算边缘的法线、位移和高光。WebAssembly 模块加载期间或加载失败时，浏览器运行同一份 TypeScript 算法。运行 `npm start`、`npm test`、`npm run build` 或 `npm run watch` 前，npm 会自动使用 AssemblyScript 编译 `assembly/index.ts`。修改计算内核后可执行 `npm run build:wasm` 重新生成模块。
 - `clear` 用于窗体，`lens` 用于受力控件，`trim` 用于窄边和标记。行内链接共用外层卡片。新增控件使用 `GlassButton`、`GlassPanel` 或 `GlassDialog`，自定义容器把 `GlassSurface` 作为直接子元素。
-- 按压和拖动沿用 Rayleigh–Lamb 二阶模态的阻尼响应，短边映射到有效半径，额外接触阻尼用于限制回弹。每帧合并鼠标位移，按帧间隔计算拖动速度。尺寸和曲面参数不变时复用位移图与反光图，形变时同步调整轮廓、折射强度与反光亮度。系统开启减少动态效果时禁用回弹。
+- 按压和拖动沿用 Rayleigh–Lamb 二阶模态的阻尼响应，短边映射到有效半径，额外接触阻尼用于限制回弹。每帧合并鼠标位移，按帧间隔计算拖动速度。独立玻璃层的回弹和通知滑动时的边缘裁剪由浏览器 Web Animations API 执行。尺寸和曲面参数不变时复用位移图与反光图，形变时同步调整轮廓、折射强度与反光亮度。系统开启减少动态效果时禁用回弹。
 - 物理依据包括 [Walter 等，2007](https://www.cs.cornell.edu/~srm/publications/EGSR07-btdf.pdf) 的微表面折射模型和 [Shiratori 等，式 1](https://arxiv.org/abs/2612.08740) 汇总的水滴振荡公式。这里使用屏幕空间和单模态近似，光源、接触阻尼和时间尺度均为界面参数。
 
 导航、文件菜单、搜索框和弹窗共用控件层。Wanderlist 的可拖动分段选择器改编自 [LeonardSEO/liquid-glass-react](https://github.com/LeonardSEO/liquid-glass-react/tree/33d4674/registry/glass)，并保留了 [MIT 许可](src/app/components/controls/LICENSE)。

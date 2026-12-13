@@ -104,29 +104,52 @@ export function HomeNotification() {
 function trackOverlap(panel: HTMLElement, card: HTMLElement) {
     const key = '--profile-rim-clip';
     let frame = 0;
+    let masks: Animation[] = [];
     function update() {
         frame = 0;
+        masks.forEach(mask => mask.cancel());
+        masks = [];
         const box = card.getBoundingClientRect();
         if (!box.width) {
             panel.style.removeProperty(key);
             return;
         }
         const bounds = panel.getBoundingClientRect();
-        const x = box.left - bounds.left, y = box.top - bounds.top;
-        const right = x + box.width, bottom = y + box.height;
-        if (x >= bounds.width || y >= bounds.height || right <= 0 || bottom <= 0) {
-            panel.style.removeProperty(key);
-        } else {
-            const r = Math.min(parseFloat(getComputedStyle(card).borderTopLeftRadius), box.width / 2, box.height / 2);
-            const arc = 'A' + r + ' ' + r + ' 0 0 1';
+        const left = box.left - bounds.left, y = box.top - bounds.top;
+        const bottom = y + box.height;
+        const r = Math.min(parseFloat(getComputedStyle(card).borderTopLeftRadius), box.width / 2, box.height / 2);
+        const arc = 'A' + r + ' ' + r + ' 0 0 1';
+        const outer = `M-32 -32 H${bounds.width + 32} V${bounds.height + 32} H-32 Z`;
+        function clip(x: number) {
+            const right = x + box.width;
             const outline = `M${x + r} ${y} H${right - r} ${arc} ${right} ${y + r}
                 V${bottom - r} ${arc} ${right - r} ${bottom} H${x + r} ${arc} ${x} ${bottom - r}
                 V${y + r} ${arc} ${x + r} ${y} Z`;
-            // Include the external shadow in the outer rectangle.
-            const outer = `M-32 -32 H${bounds.width + 32} V${bounds.height + 32} H-32 Z`;
-            panel.style.setProperty(key, `path(evenodd, "${outer} ${outline.replace(/\s+/g, ' ')}")`);
+            return `path(evenodd, "${outer} ${outline.replace(/\s+/g, ' ')}")`;
         }
-        if (card.getAnimations?.().some(animation => animation.playState === 'running')) schedule();
+        // Give the browser the two endpoints on the slide's own timeline.
+        // Only geometry changes and interrupted transitions need new keyframes.
+        const slide = card.getAnimations?.().find(a => 'transitionProperty' in a && a.transitionProperty === 'translate');
+        const progress = slide?.effect?.getComputedTiming().progress ?? 1;
+        if (slide?.effect && slide.startTime != null && progress < .999 && typeof panel.animate === 'function') {
+            const rest = card.parentElement!.getBoundingClientRect().right - bounds.left - box.width;
+            const end = card.hidden ? rest + box.width + 40 : rest;
+            const start = (left - progress * end) / (1 - progress);
+            const frames = {clipPath: [clip(start), clip(end)]};
+            const options = {...slide.effect.getTiming(), fill: 'both' as const};
+            masks = [
+                panel.animate(frames, {...options, pseudoElement: '::before'}),
+                ...Array.from(panel.querySelectorAll(':scope > .glass-surface, :scope > .glass-backdrop'),
+                    layer => layer.animate(frames, options)),
+            ];
+            for (const mask of masks) mask.startTime = slide.startTime;
+            panel.style.setProperty(key, clip(end));
+        } else {
+            if (left >= bounds.width || y >= bounds.height || left + box.width <= 0 || bottom <= 0) {
+                panel.style.removeProperty(key);
+            } else panel.style.setProperty(key, clip(left));
+            if (slide?.playState === 'running') schedule();
+        }
     }
     function schedule() {
         if (!frame && (!card.hidden || panel.style.getPropertyValue(key))) frame = requestAnimationFrame(update);
@@ -134,14 +157,22 @@ function trackOverlap(panel: HTMLElement, card: HTMLElement) {
     const observer = new ResizeObserver(schedule);
     observer.observe(card);
     observer.observe(panel);
+    const layers = new MutationObserver(schedule);
+    layers.observe(panel, {childList: true});
     card.addEventListener('transitionrun', schedule);
+    card.addEventListener('transitionend', schedule);
+    card.addEventListener('transitioncancel', schedule);
     window.addEventListener('resize', schedule);
     const scroller = panel.parentElement!;
     scroller.addEventListener('scroll', schedule);
     return () => {
         observer.disconnect();
         cancelAnimationFrame(frame);
+        layers.disconnect();
+        masks.forEach(mask => mask.cancel());
         card.removeEventListener('transitionrun', schedule);
+        card.removeEventListener('transitionend', schedule);
+        card.removeEventListener('transitioncancel', schedule);
         window.removeEventListener('resize', schedule);
         scroller.removeEventListener('scroll', schedule);
         panel.style.removeProperty(key);

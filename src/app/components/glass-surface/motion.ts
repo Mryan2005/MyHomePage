@@ -3,7 +3,7 @@ import {cancelMotion, scheduleMotion} from './frame';
 
 // Animate the optical footprint, never the pointer hit target. For the thumb
 // and navigation lens the pointer belongs to the enclosing track.
-export function attachPressure(node: HTMLElement, paint: (strain: number) => void) {
+export function attachPressure(node: HTMLElement, paint: (strain: number) => void, native = true) {
     const host = node.parentElement!;
     const track = host.matches('.nav-drop, .image-thumb, .segment-lens, .reading-glass-layer')
         ? host.parentElement! : host;
@@ -21,10 +21,49 @@ export function attachPressure(node: HTMLElement, paint: (strain: number) => voi
     let capture: AbortController | undefined;
     const moveOnHover = host.matches('.nav-drop');
 
+    let interrupt: (() => void) | undefined;
+
+    // A free spring has a closed-form trajectory. Hand both transforms to the
+    // browser once instead of changing the SVG filter on every settling frame.
+    function settle() {
+        const initial = state;
+        const target = pressure;
+        const duration = 7 / mode.decay;
+        const sample = (t: number) => advance(initial.value, initial.velocity, target, mode, t);
+        const scales: string[] = [];
+        const light: number[] = [];
+        for (let i = 0; i <= 40; i++) {
+            const stretch = 1 + compliance * (i === 40 ? target : sample(duration * i / 40).value);
+            scales.push(stretch + ' ' + 1 / stretch);
+            light.push(Math.min(1, 1 / stretch));
+        }
+        const reflection = node.querySelector('canvas:not(.glass-backdrop)');
+        const motion = node.animate({scale: scales}, duration * 1000);
+        const glow = reflection?.animate({opacity: light}, duration * 1000);
+        node.style.scale = target ? scales[40] : '';
+        paint(target * compliance);
+        moving = false;
+        motion.onfinish = () => {
+            state = {value: target, velocity: 0};
+            interrupt = undefined;
+        };
+        interrupt = () => {
+            state = sample(Number(motion.currentTime ?? 0) / 1000);
+            motion.onfinish = null;
+            motion.cancel();
+            glow?.cancel();
+            interrupt = undefined;
+        };
+    }
+
     function tick(now: number) {
         const dt = Math.max(0, Math.min(.1, (now - last) / 1000));
         last = now;
         // Integrate all pointer samples for this frame, normalized to 60 Hz.
+        if (native && !dx && !dy && Math.abs(drag) < .003 && typeof node.animate === 'function') {
+            drag = 0;
+            return settle();
+        }
         if (dx || dy) {
             const speed = 1 / (60 * Math.max(dt, 1 / 240));
             drag = Math.min(.115, Math.abs(dx) * speed * .005) - Math.min(.075, Math.abs(dy) * speed * .004);
@@ -42,7 +81,14 @@ export function attachPressure(node: HTMLElement, paint: (strain: number) => voi
         if (moving) scheduleMotion(tick);
     }
     function start() {
-        if (moving || prefersReducedMotion()) return;
+        if (moving) return;
+        interrupt?.();
+        if (prefersReducedMotion()) {
+            node.style.scale = '';
+            paint(0);
+            state = {value: 0, velocity: 0};
+            return;
+        }
         const now = document.timeline?.currentTime;
         last = typeof now === 'number' ? now : performance.now();
         moving = true;
@@ -82,6 +128,7 @@ export function attachPressure(node: HTMLElement, paint: (strain: number) => voi
     return () => {
         capture?.abort();
         cancelMotion(tick);
+        interrupt?.();
         controller.abort();
     };
 }

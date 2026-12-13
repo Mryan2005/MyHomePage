@@ -2,7 +2,8 @@ import {cleanup, fireEvent, render, screen, waitFor} from '@testing-library/reac
 import {MemoryRouter} from 'react-router-dom';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {App} from './app';
-import {illumination, ray, rimProfile} from './components/controls/lens-optics';
+import {shade} from '../../assembly/rim';
+import {ray, rimProfile} from './components/controls/lens-optics';
 import {advance, capillaryMode} from './components/controls/glass-spring';
 import {PhotoViewer} from './components/photo-viewer/photo-viewer.component';
 import type {GithubDiscussion} from './interfaces/github-discussion';
@@ -156,14 +157,19 @@ describe('homepage routing', () => {
         const center = ray(50, 5, 12);
         expect(center.offset).toBe(0);
         expect(center.scatter).toBe(0);
-        expect(illumination(center, 1, 0).alpha).toBe(0);
+        const light = (sample: ReturnType<typeof ray>, x: number, y: number) => {
+            const pixel = new Uint8ClampedArray(4);
+            shade(pixel, 0, sample.sin, sample.cos, sample.fresnel, sample.scatter, x, y);
+            return pixel;
+        };
+        expect(light(center, 1, 0)[3]).toBe(0);
         expect(center.fresnel).toBeCloseTo(.0204, 3);
         const edge = ray(1, 5, 12);
         expect(edge.offset).toBeGreaterThan(2);
         expect(edge.fresnel).toBeGreaterThan(center.fresnel);
         expect(edge.scatter).toBeGreaterThan(0);
         expect(edge.scatter).toBeLessThan(1);
-        expect(illumination(edge, -.6, -.8).intensity).toBeGreaterThan(illumination(edge, .6, .8).intensity);
+        expect(light(edge, -.6, -.8)[2]).toBeGreaterThan(light(edge, .6, .8)[2]);
         expect(ray(4.9, 5, 12).offset).toBeLessThan(.01);
     });
 

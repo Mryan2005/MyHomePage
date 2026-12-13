@@ -1,7 +1,10 @@
 import {createRoot, hydrateRoot} from 'react-dom/client';
 import {BrowserRouter} from 'react-router-dom';
 import {App} from './app/app';
+import {loadOptics} from './app/components/controls/lens-optics';
 import './styles.scss';
+
+void loadOptics();
 
 const container = document.getElementById('root');
 if (!container) throw new Error('Missing root element');

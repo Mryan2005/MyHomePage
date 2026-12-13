@@ -10,7 +10,7 @@
     "isolatedModules": true,
     "noEmit": true,
     "esModuleInterop": true,
-    "types": ["node", "vite/client"]
+    "types": ["node", "vite/client", "@webgpu/types"]
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "vite.config.mts", "api/**/*.ts", "functions/**/*.ts"]
+  "include": ["assembly/types.d.ts", "src/**/*.ts", "src/**/*.tsx", "vite.config.mts", "api/**/*.ts", "functions/**/*.ts"]
 }
