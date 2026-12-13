@@ -18,7 +18,7 @@ summary:focus-visible {
 }
 // The optical pass and its contents scale together in the compositor.
 // Keep the surface in the top layer through native dialog dismissal.
-:is(.glass-dialog, .notification-card, .help-dropdown, .context-menu, .rheostat-overlay) {
+:is(.glass-dialog, .help-dropdown, .context-menu, .rheostat-overlay) {
     transition: scale var(--opening), display var(--exit-time) allow-discrete,
         overlay var(--exit-time) allow-discrete;
 

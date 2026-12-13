@@ -58,17 +58,21 @@
         border: 0;
     }
 
-    // The moving droplet supplies the resting page outline. Keep a thin
-    // selection ring when the pointer carries it away from the current page.
-    .bar-content[data-hovering] .barItemBox[aria-current="page"],
     .bar-content .barItemBox:is([aria-pressed="true"], [aria-expanded="true"], :active) {
         box-shadow: inset 0 0 0 1px rgb(255 255 255 / 68%);
     }
 
-    .barItemBox[aria-current="page"] .bar_p {
-        font-weight: 690;
+    .bar-content:not([data-hovering]) .barItemBox[aria-current="page"] .bar_p {
+        font-weight: var(--current-page-weight, 690);
     }
 
+    // The bell and the exposed ends of the bar sit outside the droplet track.
+    @media (hover: hover) {
+        #topbar:has(> .bar-surface:hover, .notification-trigger:hover) {
+            --current-page-weight: 560;
+            .nav-drop { visibility: hidden; }
+        }
+    }
 
     .bar_p,
     .ping-label,
@@ -392,7 +396,6 @@
 
     .bar_title {
         height: 16px;
-        font-weight: 700;
         align-items: center;
         justify-content: flex-start;
         -webkit-user-drag: none;
