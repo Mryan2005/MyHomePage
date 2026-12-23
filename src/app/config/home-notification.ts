@@ -2,5 +2,5 @@
 export const homeNotification = {
     sender: '夜桜閑客',
     avatar: '/assets/images/notification-avatar.webp',
-    message: '要考试了，希望能一战上岸吧',
+    message: '考试结束了，希望能一志愿上岸，求求了',
 };
