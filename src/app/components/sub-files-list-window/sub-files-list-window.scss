@@ -33,7 +33,7 @@
         border: 1px solid #ffffffa8;
         // Finder is the opaque backing plane for its floating controls.
         background: #fcfcfe;
-        box-shadow: var(--liquid-shadow-soft);
+        box-shadow: 0 22px 65px #111c3b40, 0 3px 10px #111c3b23, inset 0 1px 0 #fff9;
         font: 13px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", system-ui, sans-serif;
         user-select: none;
         > .glass-surface { --rim-width: 4px; --glass-depth: 8px; }

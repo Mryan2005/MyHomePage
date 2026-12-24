@@ -84,14 +84,3 @@
 :is(.photo-frame, .rheostat-dialog, .range-rail, .bar-track) > .glass-surface {
     z-index: 2;
 }
-
-// List rows sit inside a tinted window. Limit the sharp wallpaper sample
-// to a fine edge, including when the browser falls back to SVG.
-:is(.issue-row, .list-panel, .detail-panel, .destination-card) > .glass-surface {
-    --rim-width: 2px;
-    --glass-depth: 4px;
-}
-
-.issue-window > .glass-backdrop {
-    opacity: .36;
-}

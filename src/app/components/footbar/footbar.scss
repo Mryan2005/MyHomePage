@@ -21,7 +21,8 @@
         padding: 9px 16px;
         max-width: calc(100% - 16px);
         gap: 10px;
-        color: var(--reading-ink, var(--liquid-ink));
+        color: white;
+        text-shadow: 0 1px 3px rgba(4, 18, 38, .9);
         font-size: 12px;
         border: 1px solid var(--liquid-stroke);
         --liquid-surface-radius: 18px;

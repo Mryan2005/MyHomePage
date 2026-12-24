@@ -38,7 +38,7 @@
             inset: 0;
             border-radius: inherit;
             border: 1px solid var(--liquid-stroke);
-            box-shadow: var(--liquid-shadow-soft);
+            box-shadow: var(--liquid-shadow);
             pointer-events: none;
         }
 
@@ -185,10 +185,9 @@
 
     @media (max-width: 700px) {
         & {
-            position: fixed;
-            inset: 52px 0 74px;
+            inset: 52px 0 52px;
             display: block;
-            padding: 16px 12px;
+            padding: 16px 12px 104px;
             overflow-x: hidden;
             overflow-y: auto;
         }

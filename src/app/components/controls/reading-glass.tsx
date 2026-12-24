@@ -73,10 +73,9 @@ export function ReadingGlass() {
                 && style.backgroundPosition === '50% 50%' && style.backgroundRepeat === 'no-repeat';
             setWallpaperTexture(fixedCover && image?.naturalWidth ? image : undefined);
             // Keep the snow scene white regardless of how much sky the viewport crops.
-            const snow = image && new URL(image.src).pathname === '/assets/images/bg3.jpg';
-            const ink = snow ? 'white' : readingColor(image);
-            document.body.toggleAttribute('data-white-ink', ink === 'white');
-            root?.style.setProperty('--reading-ink', ink);
+            const whiteInk = !!image && new URL(image.src).pathname === '/assets/images/bg3.jpg';
+            document.body.toggleAttribute('data-white-ink', whiteInk);
+            root?.style.setProperty('--reading-ink', whiteInk ? 'white' : readingColor(image));
         };
         const loadWallpaper = () => {
             image?.removeEventListener('load', update);
