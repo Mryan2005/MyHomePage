@@ -83,30 +83,9 @@
         letter-spacing: -.01em;
     }
 
-    .help-dropdown,
     .about-modal {
         border: 1px solid var(--liquid-stroke);
         box-shadow: var(--liquid-shadow);
-    }
-
-    .help-dropdown {
-        padding: 7px;
-        border-radius: 16px;
-    }
-
-    .help-menu-item {
-        min-height: 32px;
-        border-radius: 10px;
-        color: inherit;
-    }
-
-    .help-menu-item:hover {
-        color: white;
-        background: linear-gradient(135deg, #2895ff, #087cf0);
-        box-shadow: 0 5px 14px rgba(10, 132, 255, .28);
-    }
-
-    .about-modal {
         border-radius: 30px;
     }
 
@@ -443,7 +422,11 @@
     .help-dropdown {
         position: absolute;
         top: 100%;
-        right: 10px;
+        width: max-content;
+        max-width: calc(100% - 20px);
+        --reading-ink: #202530;
+        color: var(--reading-ink);
+        background: rgb(249 250 252 / 97%);
         --liquid-surface-radius: 16px;
         margin-top: 6px;
         min-width: 140px;
@@ -454,6 +437,13 @@
         display: flex;
         flex-direction: column;
         padding: 4px;
+
+        body[data-white-ink] & {
+            --reading-ink: #f5f6fa;
+            background: rgb(27 31 39 / 97%);
+        }
+
+        > .glass-surface { opacity: .2; }
     }
 
     .help-menu-item {
@@ -467,11 +457,14 @@
         color: inherit;
         text-align: left;
         cursor: pointer;
-        white-space: nowrap;
+        min-height: 32px;
+        overflow-wrap: anywhere;
     }
 
-    .help-menu-item:hover {
-        background: rgba(0, 0, 0, 0.06);
+    .help-menu-item:is(:hover, :focus-visible) {
+        --reading-ink: white;
+        color: white;
+        background: #0969da;
     }
 
     /* About modal */

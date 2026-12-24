@@ -44,6 +44,36 @@ export function Topbar() {
     const aboutDialog = useRef<HTMLDialogElement>(null);
     const helpButton = useRef<HTMLButtonElement>(null);
 
+    const helpMenu = useRef<HTMLDivElement>(null);
+
+    useIsoLayoutEffect(() => {
+        const nav = navRef.current;
+        const button = helpButton.current;
+        const menu = helpMenu.current;
+        if (!showHelpMenu || !nav || !button || !menu) return;
+
+        const position = () => {
+            const x = button.offsetLeft - nav.scrollLeft;
+            if (nav.clientWidth && (x + button.offsetWidth <= 0 || x >= nav.clientWidth)) {
+                setShowHelpMenu(false);
+                return;
+            }
+            const left = Math.max(0, Math.min(x, nav.clientWidth - menu.offsetWidth));
+            menu.style.left = `${nav.offsetLeft + left}px`;
+            menu.style.transformOrigin = `${x + button.offsetWidth / 2 - left}px top`;
+        };
+        position();
+        nav.addEventListener('scroll', position);
+        const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(position);
+        observer?.observe(nav);
+        observer?.observe(menu);
+        nav.querySelectorAll('.barItemBox').forEach(item => observer?.observe(item));
+        return () => {
+            nav.removeEventListener('scroll', position);
+            observer?.disconnect();
+        };
+    }, [showHelpMenu, locale]);
+
     const currentPage = pathname.split('/')[1] || 'home';
     const isTaskPage = currentPage === 'now';
     const isTravelPage = currentPage === 'travel';
@@ -304,6 +334,7 @@ export function Topbar() {
                 {renderHelp && (
                     <GlassMenu
                         hidden={!showHelpMenu}
+                        ref={helpMenu}
                         id="help-actions"
                         aria-label={help}
                         className="help-dropdown"
@@ -312,6 +343,7 @@ export function Topbar() {
                         {helpMenuItems.map((item) => (
                             <GlassButton
                                 key={item.id}
+                                lens={false}
                                 className="help-menu-item"
                                 type="button"
                                 onClick={item.action}

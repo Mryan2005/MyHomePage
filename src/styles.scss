@@ -39,8 +39,9 @@ body[data-white-ink] {
     --liquid-ink: white;
     --liquid-muted: white;
 
-    // Finder has its own light material and selection palette.
-    #root :where(:not(svg, svg *, .glass-surface, .glass-surface *, .files-window, .files-window *)),
+    // Finder and Markdown previews supply their own background and text colors.
+    #root :where(:not(svg, svg *, .glass-surface, .glass-surface *, .files-window, .files-window *,
+        .body-text [data-preview-container] *)),
     #root input::placeholder {
         color: var(--reading-ink);
     }

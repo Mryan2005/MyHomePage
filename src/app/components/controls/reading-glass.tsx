@@ -19,7 +19,7 @@ const readingStyles = `:root {
     --closing: ${exitMs}ms ${closing.easing};
     --exit-time: ${exitMs}ms;
 }
-#root :is(${readingText}, ${readingText} *):not(#topbar *, .reading-glass-layer, .reading-glass-layer *) {
+#root :is(${readingText}, ${readingText} *):not(#topbar *, .reading-glass-layer, .reading-glass-layer *, .body-text [data-preview-container] *) {
     color: var(--reading-ink, inherit) !important;
 }`;
 
