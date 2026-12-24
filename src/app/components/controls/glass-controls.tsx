@@ -1,4 +1,5 @@
 import {useId, type ComponentProps} from 'react';
+import {localize, useLocale} from '../../i18n';
 import {GlassSurface} from '../glass-surface/glass-surface';
 import './glass-controls.scss';
 
@@ -49,6 +50,7 @@ export function GlassMenu({children, ...props}: ComponentProps<'div'>) {
 }
 
 export function GlassSearch({value, onChange}: {value: string; onChange: (text: string) => void}) {
+    const locale = useLocale();
     const fieldId = useId();
     return (
         <div role="search" className="finder-search">
@@ -62,8 +64,8 @@ export function GlassSearch({value, onChange}: {value: string; onChange: (text: 
             <input
                 id={fieldId}
                 type="search"
-                aria-label="搜索文件"
-                placeholder="搜索"
+                aria-label={localize(locale, '搜索文件', '搜尋檔案', 'Search files', 'ファイルを検索')}
+                placeholder={localize(locale, '搜索', '搜尋', 'Search', '検索')}
                 value={value}
                 onChange={(event) => onChange(event.currentTarget.value)}
             />

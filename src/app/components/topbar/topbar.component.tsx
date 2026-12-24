@@ -1,8 +1,10 @@
-import {GlassButton, GlassDialog, GlassLink, GlassMenu} from '../controls/glass-controls';
-import {useEffect, useRef, useState, type MouseEvent, type ReactNode} from 'react';
+import {localize, useLocale} from '../../i18n';
+import {AboutContent} from './about';
+import {GlassButton, GlassDialog, GlassMenu} from '../controls/glass-controls';
+import {useEffect, useRef, useState, type MouseEvent} from 'react';
 import {Link, useLocation} from 'react-router-dom';
 import {useSite} from '../../services/site-state';
-import {pages} from '../../config/pages';
+import {pages, type Page} from '../../config/pages';
 import {closeOnDialogBackdrop} from '../dialog';
 import {useIsoLayoutEffect, useRetained} from '../controls/glass-spring';
 import {GlassSurface} from '../glass-surface/glass-surface';
@@ -11,82 +13,11 @@ import {Roadmap} from '../roadmap/roadmap';
 import {Wanderlist} from '../wanderlist/wanderlist';
 import './topbar.component.scss';
 
-interface AboutPage {
-    title: string;
-    body: ReactNode;
-}
-
-const aboutPages: Record<string, AboutPage> = {
-    home: {
-        title: '关于本站',
-        body: (
-            <>
-                <p>
-                    这是 <b>Mryan2005</b> 的个人主页，展示作品、旅行足迹、任务进展、文件分享和联系方式。
-                </p>
-                <p>本站使用 React 构建，设计风格致敬 Apple 的简洁美学。</p>
-            </>
-        ),
-    },
-    works: {
-        title: '关于 Works',
-        body: (
-            <>
-                <p>这里列出了我的开源项目和个人作品。</p>
-                <p>
-                    每项标注了 <b>Public Repo</b>（公开仓库）或 <b>Private Repo</b>（私有仓库），点击可跳转到对应链接。
-                </p>
-            </>
-        ),
-    },
-    travel: {
-        title: '关于 Travel',
-        body: (
-            <>
-                <p>这里嵌入了一张交互式地图，记录我去过的地方。</p>
-                <p>
-                    数据来自 <b>Where Have I Been</b> 项目，展示我的旅行足迹。
-                </p>
-            </>
-        ),
-    },
-    now: {
-        title: '关于 Now',
-        body: (
-            <p>
-                这是一个 Now 页面，灵感来自{' '}
-                <GlassLink href="https://nownownow.com" target="_blank" rel="noreferrer">
-                    nownownow.com
-                </GlassLink>
-                ，描述我最新的关注点和近况。
-            </p>
-        ),
-    },
-    files: {
-        title: '关于 Files',
-        body: (
-            <>
-                <p>这里列出了我分享的文件和云端文档链接。</p>
-                <p>
-                    每项标注了 <b>Can Open</b>（可访问）或 <b>Cannot Open</b>（暂不可访问）的状态。
-                </p>
-            </>
-        ),
-    },
-    contact: {
-        title: '关于 Contact',
-        body: (
-            <>
-                <p>这里列出了联系我的各种方式。</p>
-                <p>
-                    每项标注了 <b>Valid</b>（有效）或 <b>Not Valid</b>（暂不可用），点击可跳转到对应链接。
-                </p>
-            </>
-        ),
-    },
-};
-
 export function Topbar() {
+    const locale = useLocale();
+    const help = localize(locale, '帮助', '說明', 'Help', 'ヘルプ');
+    const aboutSite = localize(locale, '关于本站', '關於本站', 'About this site', 'このサイトについて');
+    const roadmap = localize(locale, '路线图', '路線圖', 'Roadmap', 'ロードマップ');
     const {pathname, search, hash} = useLocation();
     const {
         showPause,
@@ -104,7 +35,7 @@ export function Topbar() {
     const pointerX = useRef<number | null>(null);
     const [drop, setDrop] = useState<{left: number; width: number}>();
     const [showHelpMenu, setShowHelpMenu] = useState(false);
-    const [about, setAbout] = useState<AboutPage>();
+    const [about, setAbout] = useState<Page>();
     const [wanderlistOpen, setWanderlistOpen] = useState(false);
     const displayedAbout = useRetained(about ?? null);
     const renderHelp = useRetained(showHelpMenu || null);
@@ -130,7 +61,7 @@ export function Topbar() {
         observer.observe(nav);
         nav.querySelectorAll('.barItemBox').forEach(item => observer.observe(item));
         return () => observer.disconnect();
-    }, [currentPage]);
+    }, [currentPage, locale]);
 
     useEffect(() => {
         if (!isTaskPage && roadmapDialog.current?.open) roadmapDialog.current.close();
@@ -226,23 +157,26 @@ export function Topbar() {
 
     const helpMenuItems = [
         {
-            label: currentPage === 'home' ? '关于本站' : '关于',
+            id: 'about',
+            label: currentPage === 'home' ? aboutSite : localize(locale, '关于', '關於', 'About', 'このページについて'),
             action: () => {
                 setShowHelpMenu(false);
-                setAbout(aboutPages[currentPage] ?? aboutPages.home);
+                setAbout(pages.find(page => page.path === currentPage) ?? pages[0]);
             },
         },
     ];
     if (isTaskPage)
         helpMenuItems.push(
             {
-                label: 'My NowNowNow profile',
+                id: 'now-profile',
+                label: localize(locale, '我的 NowNowNow 主页', '我的 NowNowNow 首頁', 'My NowNowNow profile', 'NowNowNow のプロフィール'),
                 action: () => {
                     window.open('https://nownownow.com/p/OPSc', '_blank');
                 },
             },
             {
-                label: 'Discussions',
+                id: 'discussions',
+                label: localize(locale, '讨论区', '討論區', 'Discussions', 'ディスカッション'),
                 action: () => {
                     window.open('https://github.com/Mryan2005/MyHomePage/discussions', '_blank');
                 },
@@ -257,7 +191,7 @@ export function Topbar() {
                 </div>
                 <nav
                     className="bar-content"
-                    aria-label="Main navigation"
+                    aria-label={localize(locale, '主导航', '主導覽', 'Main navigation', 'メインナビゲーション')}
                     ref={navRef}
                     onPointerMove={(event) => {
                         if (event.pointerType !== 'mouse') return;
@@ -290,7 +224,7 @@ export function Topbar() {
                             aria-current={currentPage === page.path ? 'page' : undefined}
                             onClick={onPageClick}
                         >
-                            <span className={page.path === 'home' ? 'bar_title bar_p' : 'bar_p'}>{page.label}</span>
+                            <span className={page.path === 'home' ? 'bar_title bar_p' : 'bar_p'}>{page.label[locale]}</span>
                         </Link>
                     ))}
                     <GlassButton lens={false}
@@ -302,7 +236,7 @@ export function Topbar() {
                         aria-controls={showHelpMenu ? 'help-actions' : undefined}
                         onClick={toggleHelpMenu}
                     >
-                        <span className="bar_p">Help</span>
+                        <span className="bar_p">{help}</span>
                     </GlassButton>
                     <span className="bar_right" aria-hidden="true" />
                     {isTravelPage && (
@@ -312,12 +246,12 @@ export function Topbar() {
                             aria-haspopup="dialog"
                             onClick={openWanderlist}
                         >
-                            <span className="bar_p">Wanderlist</span>
+                            <span className="bar_p">{localize(locale, '旅行清单', '旅行清單', 'Wanderlist', '旅リスト')}</span>
                         </GlassButton>
                     )}
                     {isFilesPage && (
                         <GlassButton lens={false} className="barItemBox ping-button" type="button" onClick={onPingClick}>
-                            <span className="bar_p ping-label">Ping</span>
+                            <span className="bar_p ping-label">{localize(locale, '检测链接', '檢查連結', 'Ping', '確認')}</span>
                         </GlassButton>
                     )}
                     {isTaskPage && (
@@ -328,7 +262,7 @@ export function Topbar() {
                                 aria-controls="rheostat-dialog"
                                 onClick={() => setShowRheostat(true)}
                             >
-                                <span className="bar_p">滑动变祖器</span>
+                                <span className="bar_p">{localize(locale, '滑动变祖器', '滑動變祖器', 'Ancestor Slider', '変祖器')}</span>
                             </GlassButton>
                             <GlassButton lens={false}
                                 className="barItemBox roadmap-button"
@@ -337,7 +271,7 @@ export function Topbar() {
                                 aria-controls="roadmap-modal"
                                 onClick={openRoadmapModal}
                             >
-                                <span className="bar_p">roadmap</span>
+                                <span className="bar_p">{roadmap}</span>
                             </GlassButton>
                             <GlassButton lens={false}
                                 className={showPause ? 'barItemBox topbar-filter active' : 'barItemBox topbar-filter'}
@@ -345,7 +279,7 @@ export function Topbar() {
                                 aria-pressed={showPause}
                                 onClick={toggleShowPause}
                             >
-                                <span className="bar_p">暂缓</span>
+                                <span className="bar_p">{localize(locale, '暂缓', '暫緩', 'Paused', '保留')}</span>
                             </GlassButton>
                             <GlassButton lens={false}
                                 className={showDone ? 'barItemBox topbar-filter active' : 'barItemBox topbar-filter'}
@@ -353,7 +287,7 @@ export function Topbar() {
                                 aria-pressed={showDone}
                                 onClick={toggleShowDone}
                             >
-                                <span className="bar_p">已完成</span>
+                                <span className="bar_p">{localize(locale, '已完成', '已完成', 'Completed', '完了')}</span>
                             </GlassButton>
                             <GlassButton lens={false}
                                 className="barItemBox progress-button"
@@ -361,7 +295,7 @@ export function Topbar() {
                                 aria-controls="progress-panel"
                                 onClick={onProgressClick}
                             >
-                                <span className="bar_p progress-label">Statistics</span>
+                                <span className="bar_p progress-label">{localize(locale, '统计', '統計', 'Statistics', '統計')}</span>
                             </GlassButton>
                         </>
                     )}
@@ -371,13 +305,13 @@ export function Topbar() {
                     <GlassMenu
                         hidden={!showHelpMenu}
                         id="help-actions"
-                        aria-label="Help"
+                        aria-label={help}
                         className="help-dropdown"
                         onClick={(event) => event.stopPropagation()}
                     >
                         {helpMenuItems.map((item) => (
                             <GlassButton
-                                key={item.label}
+                                key={item.id}
                                 className="help-menu-item"
                                 type="button"
                                 onClick={item.action}
@@ -399,11 +333,11 @@ export function Topbar() {
             >
                 <header className="about-modal-header">
                     <GlassSurface variant="trim" />
-                    <h3 id="roadmap-title">roadmap</h3>
+                    <h3 id="roadmap-title">{roadmap}</h3>
                     <GlassButton
                         className="about-modal-close"
                         type="button"
-                        aria-label="关闭 roadmap"
+                        aria-label={localize(locale, '关闭路线图', '關閉路線圖', 'Close roadmap', 'ロードマップを閉じる')}
                         autoFocus
                         onClick={() => roadmapDialog.current?.close()}
                     >
@@ -411,7 +345,7 @@ export function Topbar() {
                     </GlassButton>
                 </header>
                 <div className="about-modal-body">
-                    <p id="roadmap-description">按年份与月份记录接下来要做的事情。</p>
+                    <p id="roadmap-description">{localize(locale, '按年份与月份记录接下来要做的事情。', '按年份與月份記錄接下來要做的事情。', 'Plans for the coming months, organized by year and month.', 'これからの予定を年月ごとにまとめています。')}</p>
                     {isTaskPage && <Roadmap />}
                 </div>
             </GlassDialog>
@@ -426,17 +360,19 @@ export function Topbar() {
                     <>
                         <header className="about-modal-header">
                             <GlassSurface variant="trim" />
-                            <h3 id="about-title">{displayedAbout.title}</h3>
+                            <h3 id="about-title">{displayedAbout.path === 'home' ? aboutSite : localize(locale,
+                                '关于' + displayedAbout.label[locale], '關於' + displayedAbout.label[locale],
+                                'About ' + displayedAbout.label[locale], displayedAbout.label[locale] + 'について')}</h3>
                             <GlassButton
                                 className="about-modal-close"
                                 type="button"
-                                aria-label="关闭关于"
+                                aria-label={localize(locale, '关闭关于', '關閉關於', 'Close About', '説明を閉じる')}
                                 onClick={closeAboutModal}
                             >
                                 ✕
                             </GlassButton>
                         </header>
-                        <div className="about-modal-body">{displayedAbout.body}</div>
+                        <div className="about-modal-body"><AboutContent page={displayedAbout} /></div>
                     </>
                 )}
             </GlassDialog>

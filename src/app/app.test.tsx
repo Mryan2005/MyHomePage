@@ -21,6 +21,7 @@ function renderPage(path: string, hostname = 'localhost') {
 }
 
 beforeEach(() => {
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['zh-CN']);
     // Browser geometry is covered by the real-browser parity check.
     if (!HTMLDialogElement.prototype.showModal) {
         HTMLDialogElement.prototype.showModal = function () {
@@ -43,6 +44,7 @@ beforeEach(() => {
 afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
 });
 
 describe('homepage routing', () => {
@@ -51,7 +53,7 @@ describe('homepage routing', () => {
         const canonical = () => document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href;
         expect(canonical()).toBe('https://index.mryan2005.top/home');
         const homeTitle = document.title;
-        fireEvent.click(screen.getByRole('link', {name: 'Works'}));
+        fireEvent.click(screen.getByRole('link', {name: '作品'}));
         expect(document.title).not.toBe(homeTitle);
         expect(canonical()).toBe('https://index.mryan2005.top/works');
         expect(document.head.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
@@ -65,7 +67,7 @@ describe('homepage routing', () => {
         const trigger = () => screen.getByRole('button', {name: '主页消息'});
         expect(screen.getByRole('status').textContent).toContain('新消息');
         fireEvent.click(screen.getByRole('button', {name: '关闭消息'}));
-        for (const name of ['Works', 'Contact', 'Home']) {
+        for (const name of ['作品', '联系', '首页']) {
             fireEvent.click(screen.getByRole('link', {name}));
             expect(trigger().getAttribute('aria-expanded')).toBe('false');
         }
@@ -107,13 +109,13 @@ describe('homepage routing', () => {
         fireEvent.click(trigger());
         expect(screen.getByRole('status').textContent).toContain('新消息');
         fireEvent.keyDown(document, {key: 'Escape'});
-        fireEvent.click(screen.getByRole('link', {name: 'Home'}));
+        fireEvent.click(screen.getByRole('link', {name: '首页'}));
         expect(trigger().getAttribute('aria-expanded')).toBe('false');
     });
 
     it('uses the latest mouse position once per frame and cancels pending updates on leave', () => {
         const {container} = renderPage('/home');
-        const nav = screen.getByRole('navigation', {name: 'Main navigation'});
+        const nav = screen.getByRole('navigation', {name: '主导航'});
         const drop = container.querySelector<HTMLElement>('.nav-drop')!;
         const schedule = vi.fn((_callback: FrameRequestCallback) => 42);
         const cancel = vi.fn();
@@ -186,26 +188,26 @@ describe('homepage routing', () => {
     it.each(['/', '/help', '/unknown'])('redirects %s to Home', async (path) => {
         renderPage(path);
         expect(await screen.findByRole('heading', {name: '曾经有一个人'})).toBeTruthy();
-        expect(screen.getByRole('link', {name: 'Home'}).getAttribute('aria-current')).toBe('page');
+        expect(screen.getByRole('link', {name: '首页'}).getAttribute('aria-current')).toBe('page');
     });
 
     it('shows the contact link and navigates to the embedded map', () => {
         renderPage('/contact');
-        expect(screen.getByRole('link', {name: 'Email: chat@mryan2005.top'}).getAttribute('href')).toBe(
+        expect(screen.getByRole('link', {name: '邮箱：chat@mryan2005.top'}).getAttribute('href')).toBe(
             'mailto:chat@mryan2005.top',
         );
         expect(screen.getByRole('link', {name: 'ChatGPT: mryan2005'}).getAttribute('href')).toBe(
             'https://chatgpt.com/u/mryan2005',
         );
-        const navigation = screen.getByRole('navigation', {name: 'Main navigation'});
+        const navigation = screen.getByRole('navigation', {name: '主导航'});
         expect(Array.from(navigation.querySelectorAll('a'), link => link.getAttribute('href'))).toEqual([
             '/home', '/works', '/travel', '/now', '/files', '/contact',
         ]);
-        fireEvent.click(screen.getByRole('link', {name: 'Travel'}));
-        expect(screen.getByTitle('Travel').getAttribute('src')).toBe(
+        fireEvent.click(screen.getByRole('link', {name: '旅行'}));
+        expect(screen.getByTitle('旅行地图').getAttribute('src')).toBe(
             'https://where-have-i-been-in-my-life.mryan2005.top/',
         );
-        expect(screen.getByRole('button', {name: 'Wanderlist'})).toBeTruthy();
+        expect(screen.getByRole('button', {name: '旅行清单'})).toBeTruthy();
     });
 
     it('hides the registration footer on the configured domain', () => {
@@ -221,7 +223,7 @@ describe('Files', () => {
         vi.stubGlobal('open', open);
         vi.stubGlobal('fetch', check);
         const {unmount} = renderPage('/files');
-        fireEvent.click(screen.getByRole('button', {name: 'Ping'}));
+        fireEvent.click(screen.getByRole('button', {name: '检测链接'}));
         expect(check).toHaveBeenCalledTimes(1);
         const [path, options] = check.mock.calls[0];
         expect(path).toBe('/api/file-status');
@@ -295,11 +297,11 @@ describe('Now', () => {
         fireEvent.click(screen.getByText('暂缓', {exact: true}));
         fireEvent.click(screen.getByRole('button', {name: /Paused task/}));
         expect(screen.getByRole('heading', {name: 'Paused task'})).toBeTruthy();
-        fireEvent.click(screen.getByText('已完成', {exact: true}));
+        fireEvent.click(screen.getByRole('button', {name: '已完成'}));
         expect(screen.getByRole('button', {name: /Done task/})).toBeTruthy();
         expect(screen.getByRole('heading', {name: 'Ongoing task'})).toBeTruthy();
 
-        fireEvent.click(screen.getByText('Statistics', {exact: true}));
+        fireEvent.click(screen.getByText('统计', {exact: true}));
         await waitFor(() => expect(document.querySelector('.progress-panel[open]')).toBeTruthy());
         expect(await screen.findAllByText('25.0%', {selector: '.legend-pct'})).toHaveLength(2);
     });

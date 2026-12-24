@@ -38,7 +38,7 @@
             inset: 0;
             border-radius: inherit;
             border: 1px solid var(--liquid-stroke);
-            box-shadow: var(--liquid-shadow);
+            box-shadow: var(--liquid-shadow-soft);
             pointer-events: none;
         }
 
@@ -124,6 +124,7 @@
     }
 
     .profile-heading h1 {
+        text-wrap: balance;
         margin: 0;
         font-size: clamp(26px, 2.4vw, 36px);
         font-weight: 700;
@@ -184,9 +185,10 @@
 
     @media (max-width: 700px) {
         & {
-            inset: 52px 0 52px;
+            position: fixed;
+            inset: 52px 0 74px;
             display: block;
-            padding: 16px 12px 104px;
+            padding: 16px 12px;
             overflow-x: hidden;
             overflow-y: auto;
         }

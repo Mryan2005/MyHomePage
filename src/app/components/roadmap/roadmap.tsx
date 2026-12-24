@@ -1,27 +1,42 @@
+import {localize, translations, useLocale} from '../../i18n';
 import {GlassSurface} from '../glass-surface/glass-surface';
 import {GlassButton, GlassDialog, GlassLink} from '../controls/glass-controls';
-import {useRef, useState, type MouseEvent} from 'react';
-import {ROADMAP} from '../../data/roadmap';
+import {useMemo, useRef, useState, type MouseEvent} from 'react';
+import {getRoadmap} from '../../data/roadmap';
 import {closeOnDialogBackdrop} from '../dialog';
-import {buildRoadmap, type RoadmapDisplayStage} from './roadmap.model';
+import {buildRoadmap} from './roadmap.model';
 import './roadmap.scss';
 
-const items = buildRoadmap(ROADMAP);
+const stages = {
+    current: translations('当前节点', '目前階段', 'Current stage', '現在地'),
+    past: translations('已走过', '已走過', 'Past', 'これまで'),
+    future: translations('未来计划', '未來計畫', 'Future plans', '今後の予定'),
+};
+
+const choices = {
+    selected: translations('已作选择', '已做選擇', 'Chosen', '選んだ道'),
+    skipped: translations('未选走向', '未選擇的路', 'Not chosen', '選ばなかった道'),
+    preferred: translations('暂定选择', '暫定選擇', 'Tentative choice', '今のところの第一候補'),
+    alternative: translations('备选方向', '其他選項', 'Alternative', '別の選択肢'),
+};
 
 export function Roadmap() {
-    const [selectedEvent, setSelectedEvent] = useState<RoadmapDisplayStage>();
+    const locale = useLocale();
+    const items = useMemo(() => buildRoadmap(getRoadmap(locale)), [locale]);
+    const [selectedIndex, setSelectedIndex] = useState<number>();
+    const selectedEvent = selectedIndex === undefined ? undefined : items[selectedIndex];
     const eventDialog = useRef<HTMLDialogElement>(null);
 
-    function openEvent(event: MouseEvent<HTMLButtonElement>, item: RoadmapDisplayStage) {
+    function openEvent(event: MouseEvent<HTMLButtonElement>, index: number) {
         event.preventDefault();
         event.stopPropagation();
-        setSelectedEvent(item);
+        setSelectedIndex(index);
         eventDialog.current?.showModal();
     }
 
     return (
         <div className="roadmap-host">
-            <section className="roadmap" data-roadmap="" aria-label="路线图">
+            <section className="roadmap" data-roadmap="" aria-label={localize(locale, '路线图', '路線圖', 'Roadmap', 'ロードマップ')}>
                 <GlassSurface variant="trim" />
                 <div className="roadmap-content">
                     {items.length ? (
@@ -49,7 +64,7 @@ export function Roadmap() {
                                                         type="button"
                                                         aria-haspopup="dialog"
                                                         aria-controls="roadmap-event-dialog"
-                                                        onClick={(event) => openEvent(event, item)}
+                                                        onClick={(event) => openEvent(event, index)}
                                                     >
                                                         {item.title}
                                                     </GlassButton>
@@ -57,11 +72,7 @@ export function Roadmap() {
                                                 {item.state ? (
                                                     <span className="roadmap-status">
                                                         <GlassSurface variant="trim" />
-                                                        {item.state === 'current'
-                                                            ? '当前节点'
-                                                            : item.state === 'past'
-                                                              ? '已走过'
-                                                              : '未来计划'}
+                                                        {stages[item.state][locale]}
                                                     </span>
                                                 ) : null}
                                             </summary>
@@ -74,7 +85,9 @@ export function Roadmap() {
                             })}
                         </ol>
                     ) : (
-                        <p className="roadmap-empty">路线图内容待更新。</p>
+                        <p className="roadmap-empty">
+                            {localize(locale, '路线图内容待更新。', '路線圖內容待更新。', 'Roadmap coming soon.', 'ロードマップは準備中です。')}
+                        </p>
                     )}
                 </div>
             </section>
@@ -91,7 +104,7 @@ export function Roadmap() {
                     <GlassButton
                         className="event-dialog-close"
                         type="button"
-                        aria-label="关闭事件详情"
+                        aria-label={localize(locale, '关闭事件详情', '關閉事件詳情', 'Close event details', '出来事の詳細を閉じる')}
                         autoFocus
                         onClick={() => eventDialog.current?.close()}
                     >
@@ -105,11 +118,7 @@ export function Roadmap() {
                         {selectedEvent.state ? (
                             <span className="roadmap-status">
                                 <GlassSurface variant="trim" />
-                                {selectedEvent.state === 'current'
-                                    ? '当前节点'
-                                    : selectedEvent.state === 'past'
-                                      ? '已走过'
-                                      : '未来计划'}
+                                {stages[selectedEvent.state][locale]}
                             </span>
                         ) : null}
 
@@ -144,7 +153,7 @@ export function Roadmap() {
                                 key={index}
                                 className={(
                                     'roadmap-choice' +
-                                    (choice.label === '已作选择' || choice.label === '暂定选择'
+                                    (choice.status === 'selected' || choice.status === 'preferred'
                                         ? ' preferred-choice'
                                         : '')
                                 ).trim()}
@@ -152,15 +161,29 @@ export function Roadmap() {
                                 <GlassSurface variant="trim" />
                                 <div className="choice-header">
                                     <strong>{choice.title}</strong>
-                                    <span className="roadmap-status"><GlassSurface variant="trim" />{choice.label}</span>
+                                    <span className="roadmap-status">
+                                        <GlassSurface variant="trim" />
+                                        {choices[choice.status][locale]}
+                                    </span>
                                 </div>
-                                {choice.retrospective ? <span className="roadmap-status"><GlassSurface variant="trim" />回看补充的可能性</span> : null}
+                                {choice.retrospective ? (
+                                    <span className="roadmap-status">
+                                        <GlassSurface variant="trim" />
+                                        {localize(
+                                            locale,
+                                            '回看补充的可能性',
+                                            '回顧時補充的可能性',
+                                            'A possibility I added in hindsight',
+                                            '振り返って付け加えた可能性',
+                                        )}
+                                    </span>
+                                ) : null}
 
                                 {choice.description ? <p className="task-description">{choice.description}</p> : null}
 
                                 {choice.reason ? (
                                     <p className="task-description">
-                                        {'选择理由：'}
+                                        {localize(locale, '选择理由：', '選擇理由：', 'My reasoning: ', '選択の理由：')}
                                         {choice.reason}
                                     </p>
                                 ) : null}

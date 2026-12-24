@@ -1,3 +1,4 @@
+import {localize, useLocale} from '../../i18n';
 import {GlassSurface} from '../glass-surface/glass-surface';
 import {GlassButton} from '../controls/glass-controls';
 import {useCallback, useEffect, useRef} from 'react';
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export function PhotoViewer({imageUrl, musicUrl, volume = 0.5, loop = true, onClose}: Props) {
+    const locale = useLocale();
     const audio = useRef<HTMLAudioElement | null>(null);
     const timer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
     const closing = useRef(false);
@@ -75,12 +77,12 @@ export function PhotoViewer({imageUrl, musicUrl, volume = 0.5, loop = true, onCl
             className="photo-preview viewer"
             role="dialog"
             aria-modal="true"
-            aria-label="图片预览"
+            aria-label={localize(locale, '图片预览', '圖片預覽', 'Image preview', '画像プレビュー')}
             onClick={(event) => {
                 if (event.currentTarget === event.target) close();
             }}
         >
-            <GlassButton type="button" aria-label="关闭图片" className="close-btn" lens onClick={close}>
+            <GlassButton type="button" aria-label={localize(locale, '关闭图片', '關閉圖片', 'Close image', '画像を閉じる')} className="close-btn" lens onClick={close}>
                 ✕
             </GlassButton>
             <figure className="photo-frame">

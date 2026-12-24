@@ -1,6 +1,7 @@
+import type {Locale} from '../i18n';
 export interface Contact {
 
-    title: string;
+    title: string | Record<Locale, string>;
 
     url: string;
 

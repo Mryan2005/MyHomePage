@@ -1,0 +1,62 @@
+import {localize, type Locale} from '../../i18n';
+
+export function fileLabels(locale: Locale) {
+    // Keep the catalog keys stable for history, filtering and link checks.
+    const directories: Record<string, string> = {
+        '软件工程概论作业': localize(locale, '软件工程概论作业', '軟體工程概論作業', 'Software Engineering Assignments', 'ソフトウェア工学概論の課題'),
+        '期末复习': localize(locale, '期末复习', '期末複習', 'Final Exam Review', '期末試験の復習'),
+        '考研': localize(locale, '考研', '研究所入學考試', 'Graduate Entrance Exam', '大学院入試'),
+        '日常': localize(locale, '日常', '日常', 'Daily Practice', '日々の練習'),
+        'Prompts': localize(locale, '提示词', '提示詞', 'Prompts', 'プロンプト'),
+        'Codes': localize(locale, '代码', '程式碼', 'Code', 'コード'),
+        'Dataset': localize(locale, '数据集', '資料集', 'Datasets', 'データセット'),
+        'Agent Plugin': localize(locale, '智能体插件', 'AI 代理程式外掛', 'Agent Plugins', 'エージェント用プラグイン'),
+        'Codex Plugin': localize(locale, 'Codex 插件', 'Codex 外掛', 'Codex Plugins', 'Codex プラグイン'),
+    };
+    return {
+        directory: (name: string) => directories[name] ?? name,
+        heading: localize(locale, 'Mryan2005 的共享文件与学习资料', 'Mryan2005 的共享檔案與學習資料', 'Shared Files and Study Materials by Mryan2005', 'Mryan2005 の共有ファイルと学習資料'),
+        shareTitle: localize(locale, 'Mryan2005 的共享文件', 'Mryan2005 的共享檔案', 'Shared Files by Mryan2005', 'Mryan2005 の共有ファイル'),
+        shared: localize(locale, '共享文件', '共享檔案', 'Shared Files', '共有ファイル'),
+        restore: localize(locale, '恢复访达', '還原 Finder', 'Restore Finder', 'Finder を復元'),
+        close: localize(locale, '关闭并返回主页', '關閉並返回首頁', 'Close and return home', '閉じてホームに戻る'),
+        minimize: localize(locale, '最小化', '最小化', 'Minimize', '最小化'),
+        zoom: localize(locale, '缩放', '縮放', 'Zoom', '拡大・縮小'),
+        toggleSidebar: localize(locale, '切换侧边栏', '切換側邊欄', 'Toggle sidebar', 'サイドバーの表示を切り替える'),
+        hideSidebar: localize(locale, '收起侧边栏', '收合側邊欄', 'Hide sidebar', 'サイドバーを隠す'),
+        folders: localize(locale, '文件目录', '檔案目錄', 'Folders', 'フォルダ一覧'),
+        back: localize(locale, '后退', '上一頁', 'Back', '戻る'),
+        forward: localize(locale, '前进', '下一頁', 'Forward', '進む'),
+        view: localize(locale, '视图切换', '切換顯示方式', 'Change view', '表示を切り替える'),
+        list: localize(locale, '切换到列表', '切換為列表', 'Switch to list view', 'リスト表示に切り替える'),
+        grid: localize(locale, '切换到图标', '切換為圖示', 'Switch to icon view', 'アイコン表示に切り替える'),
+        sort: localize(locale, '排序', '排序', 'Sort', '並べ替え'),
+        descending: localize(locale, '按名称降序', '依名稱遞減排序', 'Sort by name, descending', '名前の降順で並べ替える'),
+        ascending: localize(locale, '按名称升序', '依名稱遞增排序', 'Sort by name, ascending', '名前の昇順で並べ替える'),
+        actions: localize(locale, '文件操作', '檔案操作', 'File actions', 'ファイル操作'),
+        share: localize(locale, '分享', '分享', 'Share', '共有'),
+        more: localize(locale, '更多操作', '更多操作', 'More actions', 'その他の操作'),
+        contents: localize(locale, '目录内容', '目錄內容', 'Folder contents', 'フォルダの内容'),
+        name: localize(locale, '名称', '名稱', 'Name', '名前'),
+        created: localize(locale, '创建日期', '建立日期', 'Date created', '作成日'),
+        createdOn: localize(locale, '创建于', '建立於', 'Created on', '作成日'),
+        status: localize(locale, '状态', '狀態', 'Status', '状態'),
+        private: localize(locale, '私有', '私人', 'Private', '非公開'),
+        empty: localize(locale, '没有匹配的项目', '找不到相符的項目', 'No matching items', '一致する項目がありません'),
+        iconSize: localize(locale, '图标大小', '圖示大小', 'Icon size', 'アイコンサイズ'),
+        menu: localize(locale, '文件菜单', '檔案選單', 'File menu', 'ファイルメニュー'),
+        open: localize(locale, '打开', '開啟', 'Open', '開く'),
+        newTab: localize(locale, '在新标签页中打开', '在新分頁中開啟', 'Open in new tab', '新しいタブで開く'),
+        copy: localize(locale, '复制链接', '複製連結', 'Copy link', 'リンクをコピー'),
+        copied: localize(locale, '链接已复制', '已複製連結', 'Link copied', 'リンクをコピーしました'),
+        copyFailed: localize(locale, '无法写入剪贴板', '無法寫入剪貼簿', 'Could not copy link', 'リンクをコピーできませんでした'),
+        available: localize(locale, '可以打开', '可以開啟', 'Available', '開けます'),
+        unavailable: localize(locale, '不可打开', '無法開啟', 'Unavailable', '開けません'),
+        unknown: localize(locale, '未确认', '尚未確認', 'Unconfirmed', '未確認'),
+        reachable: localize(locale, '链接可达', '連結可用', 'Link works', '有効なリンク'),
+        broken: localize(locale, '链接失效', '連結失效', 'Broken link', 'リンク切れ'),
+        count: (n: number, selected: boolean) => selected
+            ? localize(locale, `已选择 1 个项目，共 ${n} 个项目`, `已選取 1 個項目，共 ${n} 個項目`, `1 of ${n} selected`, `${n} 項目中 1 項目を選択中`)
+            : localize(locale, `${n} 个项目`, `${n} 個項目`, `${n} ${n === 1 ? 'item' : 'items'}`, `${n} 項目`),
+    };
+}

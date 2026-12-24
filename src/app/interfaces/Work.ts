@@ -1,6 +1,7 @@
+import type {Locale} from '../i18n';
 export interface Work {
 
-    title: string;
+    title: Record<Locale, string>;
 
     url: string;
 

@@ -1,10 +1,11 @@
+import {translations} from '../i18n';
 import { Contact } from "../interfaces/Contact";
 
 const email = 'chat@mryan2005.top';
 
 export const contactslist: Contact[] = [
     {
-        title: `Email: ${email}`,
+        title: translations(`邮箱：${email}`, `電子郵件：${email}`, `Email: ${email}`, `メール：${email}`),
         url: `mailto:${email}`,
         valid: true
     },
@@ -19,7 +20,7 @@ export const contactslist: Contact[] = [
         valid: true
     },
     {
-        title: 'Blog: Mryan2005\'s blog',
+        title: translations('博客：Mryan2005 的博客', '部落格：Mryan2005 的部落格', 'Blog: Mryan2005’s blog', 'ブログ：Mryan2005 のブログ'),
         url: 'https://blog.mryan2005.top',
         valid: true
     },
@@ -29,7 +30,7 @@ export const contactslist: Contact[] = [
         valid: true
     },
     {
-        title: 'Akiacg Forum: 夜桜閑客',
+        title: translations('Akiacg 论坛：夜桜閑客', 'Akiacg 論壇：夜桜閑客', 'Akiacg Forum: 夜桜閑客', 'Akiacg フォーラム：夜桜閑客'),
         url: 'https://forum.akiacg.com/u/Mryan2005',
         valid: true
     },
@@ -49,7 +50,7 @@ export const contactslist: Contact[] = [
         valid: true
     },
     {
-        title: '蓝桥云课: Mryan2005',
+        title: translations('蓝桥云课：Mryan2005', '藍橋雲課：Mryan2005', 'Lanqiao: Mryan2005', '藍橋雲課：Mryan2005'),
         url: 'https://www.lanqiao.cn/users/2902680/',
         valid: true
     },

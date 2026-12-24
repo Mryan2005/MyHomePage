@@ -1,3 +1,6 @@
+import type {Locale} from '../i18n';
+import {roadmapCopy} from './roadmap-copy';
+
 /** 简单事项可直接写字符串，详细事项可填写标题、说明、状态和链接。 */
 export type RoadmapTask = string | {
     title: string;
@@ -278,3 +281,36 @@ export const ROADMAP: RoadmapData = [
         ],
     },
 ];
+
+/** Translate the display text while keeping stage order, decisions and links in ROADMAP. */
+export function getRoadmap(locale: Locale): RoadmapData {
+    if (locale === 'zh-CN' || !Array.isArray(ROADMAP)) return ROADMAP;
+    const text = (value: string) => roadmapCopy[value]?.[locale] ?? value;
+
+    function translate<T extends {title: string; description?: string}>(entry: T): T {
+        const result = {...entry, title: text(entry.title)};
+        if (entry.description) result.description = text(entry.description);
+        return result;
+    }
+
+    return ROADMAP.map((stage: RoadmapStage) => {
+        const result = translate(stage);
+        if (stage.period) result.period = text(stage.period);
+        if (stage.items) {
+            result.items = stage.items.map(task => {
+                if (typeof task === 'string') return text(task);
+                const item = translate(task);
+                if (task.status) item.status = text(task.status);
+                return item;
+            });
+        }
+        if (stage.choices) {
+            result.choices = stage.choices.map(choice => {
+                const item = translate(choice);
+                if (choice.reason) item.reason = text(choice.reason);
+                return item;
+            });
+        }
+        return result;
+    });
+}

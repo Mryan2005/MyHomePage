@@ -3,7 +3,8 @@ import {GlassButton, GlassPanel} from '../controls/glass-controls';
 import {useEffect, useMemo, useState} from 'react';
 import MarkdownIt from '@mryan2005/markdown-it-new';
 import type {GithubDiscussion} from '../../interfaces/github-discussion';
-import {fetchJson, filterDiscussions, getDiscussions, getStatus, getTimeAgo} from '../../services/discussions';
+import {localize, useLocale, type Locale} from '../../i18n';
+import {fetchJson, filterDiscussions, getDiscussions, getStatus, getTimeAgo, statusLabel} from '../../services/discussions';
 import {useSite} from '../../services/site-state';
 import snapshot from '../../../assets/discussions.json';
 import {lastUpdated as snapshotDate} from '../../../assets/update-time.json';
@@ -20,7 +21,20 @@ function formatDate(isoDate: string) {
     ].join('-');
 }
 
+const badgeClasses = {Cancelled: 'cancelled', Pause: 'pause', Ongoing: 'working', Done: 'done'};
+
+function StatusBadge({discussion, locale}: {discussion: GithubDiscussion; locale: Locale}) {
+    const status = getStatus(discussion);
+    return (
+        <span className={`badge ${badgeClasses[status]}`}>
+            <GlassSurface variant="trim" />
+            {statusLabel(locale, status)}
+        </span>
+    );
+}
+
 export function Now() {
+    const locale = useLocale();
     const {showPause, showDone} = useSite();
     const [allDiscussions, setAllDiscussions] = useState<GithubDiscussion[]>(snapshot);
     const [selected, selectDiscussion] = useState<GithubDiscussion>();
@@ -58,32 +72,51 @@ export function Now() {
     }, [allDiscussions, showPause, showDone]);
 
     const selectedDiscussion = selected && discussions.includes(selected) ? selected : discussions[0];
+    const noDetails = localize(locale, '暂无详情描述', '暫無詳細說明', 'No details yet.', '詳細はまだありません。');
     // The existing renderer escapes raw HTML and validates embedded HTTPS iframes.
     const selectedDiscussionBodyHtml = useMemo(
-        () => markdown.render(selectedDiscussion?.body?.trim() || '暂无详情描述'),
-        [selectedDiscussion],
+        () => markdown.render(selectedDiscussion?.body?.trim() || noDetails),
+        [selectedDiscussion, noDetails],
     );
 
     return (
         <div className="now-window">
-            <GlassPanel aria-label="近况" className="status-window">
-                {allDiscussions.length === 0 ? <div className="empty">No Task found</div> : (
+            <GlassPanel aria-label={localize(locale, '近况', '近況', 'Now', '近況')} className="status-window">
+                {allDiscussions.length === 0 ? (
+                    <div className="empty">{localize(locale, '暂无任务', '暫無任務', 'No tasks found.', 'タスクはありません。')}</div>
+                ) : (
                     <div className="status-layout">
-                        <aside aria-label="任务列表" className="list-panel">
+                        <aside aria-label={localize(locale, '任务列表', '任務清單', 'Task list', 'タスク一覧')} className="list-panel">
                             <GlassSurface variant="trim" />
                             <h1 className="list-title">
-                                {' 夜桜閑客最近过得怎么样了？ '}
+                                {localize(
+                                    locale,
+                                    '夜桜閑客最近过得怎么样了？',
+                                    '夜桜閑客最近過得怎麼樣了？',
+                                    'What’s Mryan2005 been up to?',
+                                    '夜桜閑客は最近どうしてる？',
+                                )}
                                 {lastUpdated ? (
                                     <span className="update-time">
-                                        {'（Updated: '}
-                                        {lastUpdated}
-                                        {'）'}
+                                        {localize(
+                                            locale,
+                                            `（更新于 ${lastUpdated}）`,
+                                            `（更新於 ${lastUpdated}）`,
+                                            ` (Updated ${lastUpdated})`,
+                                            `（${lastUpdated} 更新）`,
+                                        )}
                                     </span>
                                 ) : null}
                             </h1>
                             <div className="list-divider" />
                             <p className="list-subtitle">
-                                如果你是一位一年没见的朋友，我和你喝咖啡，该和你说些什么好呢？
+                                {localize(
+                                    locale,
+                                    '如果你是一位一年没见的朋友，我和你喝咖啡，该和你说些什么好呢？',
+                                    '如果你是一位一年沒見的朋友，我和你喝咖啡，該和你說些什麼好呢？',
+                                    'If we met for coffee after a year apart, what would I tell you?',
+                                    '一年ぶりに会う友だちとコーヒーを飲むなら、何を話そうかな？',
+                                )}
                             </p>
                             <div className="issue-list">
                                 {discussions.map((discussion) => (
@@ -99,53 +132,27 @@ export function Now() {
                                             <div className="issue-title">{discussion.title}</div>
                                             <div className="issue-time">
                                                 <time dateTime={discussion.createdAt}>
-                                                    {live ? getTimeAgo(discussion.createdAt) : discussion.createdAt.slice(0, 10)}
+                                                    {live ? getTimeAgo(discussion.createdAt, locale) : discussion.createdAt.slice(0, 10)}
                                                 </time>
                                             </div>
                                         </div>
-                                        <span
-                                            className={(
-                                                'badge' +
-                                                (getStatus(discussion) === 'Cancelled' ? ' cancelled' : '') +
-                                                (getStatus(discussion) === 'Pause' ? ' pause' : '') +
-                                                (getStatus(discussion) === 'Ongoing' ? ' working' : '') +
-                                                (getStatus(discussion) === 'Done' ? ' done' : '')
-                                            ).trim()}
-                                        >
-                                            <GlassSurface variant="trim" />
-                                            {' '}
-                                            {getStatus(discussion)}{' '}
-                                        </span>
+                                        <StatusBadge discussion={discussion} locale={locale} />
                                     </GlassButton>
                                 ))}
 
-                                {discussions.length === 0 ? <div className="empty">没有匹配的任务</div> : null}
+                                {discussions.length === 0 ? (
+                                    <div className="empty">
+                                        {localize(locale, '没有匹配的任务', '沒有符合條件的任務', 'No matching tasks.', '条件に合うタスクはありません。')}
+                                    </div>
+                                ) : null}
                             </div>
                         </aside>
-                        <article aria-label="任务详情" className="detail-panel">
+                        <article aria-label={localize(locale, '任务详情', '任務詳情', 'Task details', 'タスクの詳細')} className="detail-panel">
                             <GlassSurface variant="trim" />
                             <header className="detail-header">
                                 <GlassSurface variant="trim" />
                                 <h2>{selectedDiscussion?.title}</h2>
-                                <span
-                                    className={(
-                                        'badge' +
-                                        (selectedDiscussion && getStatus(selectedDiscussion) === 'Cancelled'
-                                            ? ' cancelled'
-                                            : '') +
-                                        (selectedDiscussion && getStatus(selectedDiscussion) === 'Pause'
-                                            ? ' pause'
-                                            : '') +
-                                        (selectedDiscussion && getStatus(selectedDiscussion) === 'Ongoing'
-                                            ? ' working'
-                                            : '') +
-                                        (selectedDiscussion && getStatus(selectedDiscussion) === 'Done' ? ' done' : '')
-                                    ).trim()}
-                                >
-                                    <GlassSurface variant="trim" />
-                                    {' '}
-                                    {selectedDiscussion ? getStatus(selectedDiscussion) : ''}{' '}
-                                </span>
+                                {selectedDiscussion ? <StatusBadge discussion={selectedDiscussion} locale={locale} /> : null}
                             </header>
                             <div className="meta-line" />
                             <div className="body-text">

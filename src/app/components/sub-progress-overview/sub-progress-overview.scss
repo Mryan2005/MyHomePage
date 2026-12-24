@@ -91,7 +91,7 @@
     /* ===== Legend（两列网格） ===== */
     .legend {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(auto-fit, minmax(min(204px, 100%), 1fr));
         gap: 4px 24px;
     }
 

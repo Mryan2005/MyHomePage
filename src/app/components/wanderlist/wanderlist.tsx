@@ -1,3 +1,4 @@
+import {localize, useLocale} from '../../i18n';
 import {GlassSurface} from '../glass-surface/glass-surface';
 import {GlassButton, GlassDialog} from '../controls/glass-controls';
 import {GlassSegmentedControl} from '../controls/glass-segmented-control';
@@ -13,14 +14,9 @@ import './wanderlist.scss';
 
 type WanderlistFilter = 'all' | WanderlistStatus;
 
-const filters: {value: WanderlistFilter; label: string}[] = [
-    {value: 'all', label: 'All'},
-    {value: 'visited', label: 'Visited'},
-    {value: 'wishlist', label: 'To go'},
-];
 const groups = [
-    {status: 'visited', title: 'Visited', places: places.filter((place) => place.status === 'visited')},
-    {status: 'wishlist', title: 'To go', places: places.filter((place) => place.status === 'wishlist')},
+    {status: 'visited', places: places.filter((place) => place.status === 'visited')},
+    {status: 'wishlist', places: places.filter((place) => place.status === 'wishlist')},
 ] as const;
 
 function DestinationGroup({
@@ -32,6 +28,7 @@ function DestinationGroup({
     title: string;
     entries: readonly WanderlistPlace[];
 }) {
+    const locale = useLocale();
     return (
         <section className="destination-group" data-status={status} aria-labelledby={`destinations-${status}`}>
             <h3 id={`destinations-${status}`}>
@@ -49,7 +46,7 @@ function DestinationGroup({
                                 width="600"
                                 height="360"
                                 src={place.image}
-                                alt={place.location}
+                                alt={place.location[locale]}
                                 onError={(event) => {
                                     const image = event.currentTarget;
                                     if (image.getAttribute('src') === defaultImage) image.hidden = true;
@@ -57,8 +54,8 @@ function DestinationGroup({
                                 }}
                             />
                         )}
-                        <h4>{place.location}</h4>
-                        <p>{place.title}</p>
+                        <h4>{place.location[locale]}</h4>
+                        <p>{place.title[locale]}</p>
                     </li>
                 ))}
             </ul>
@@ -67,6 +64,15 @@ function DestinationGroup({
 }
 
 export function Wanderlist({visible, onClose}: {visible: boolean; onClose: () => void}) {
+    const locale = useLocale();
+    const groupLabels = {
+        visited: localize(locale, '去过', '去過', 'Visited', '行った'),
+        wishlist: localize(locale, '想去', '想去', 'To go', '行きたい'),
+    };
+    const filters = [
+        {value: 'all', label: localize(locale, '全部', '全部', 'All', 'すべて')},
+        ...groups.map(({status}) => ({value: status, label: groupLabels[status]})),
+    ];
     const wanderlistDialog = useRef<HTMLDialogElement>(null);
     const destinationList = useRef<HTMLElement>(null);
     const [activeFilter, setActiveFilter] = useState<WanderlistFilter>('all');
@@ -103,13 +109,16 @@ export function Wanderlist({visible, onClose}: {visible: boolean; onClose: () =>
             <header className="wanderlist-header">
                 <GlassSurface variant="trim" />
                 <hgroup>
-                    <h2 id="wanderlist-title">Wanderlist</h2>
-                    <p id="wanderlist-description">Places I've been. Places I dream of.</p>
+                    <h2 id="wanderlist-title">{localize(locale, '旅行清单', '旅行清單', 'Wanderlist', '旅リスト')}</h2>
+                    <p id="wanderlist-description">
+                        {localize(locale, '我去过的地方，和一直想去的地方。', '我去過的地方，和一直想去的地方。',
+                            "Places I've been. Places I dream of.", 'これまでに行った場所と、いつか行きたい場所。')}
+                    </p>
                 </hgroup>
                 <GlassButton
                     className="close-button"
                     type="button"
-                    aria-label="Close Wanderlist"
+                    aria-label={localize(locale, '关闭旅行清单', '關閉旅行清單', 'Close Wanderlist', '旅リストを閉じる')}
                     lens
                     autoFocus
                     onClick={() => wanderlistDialog.current?.close()}
@@ -129,29 +138,32 @@ export function Wanderlist({visible, onClose}: {visible: boolean; onClose: () =>
                 </GlassButton>
 
                 <GlassSegmentedControl
-                    aria-label="Filter destinations"
+                    aria-label={localize(locale, '筛选目的地', '篩選目的地', 'Filter destinations', '行き先を絞り込む')}
                     items={filters}
                     value={activeFilter}
                     onValueChange={(value) => setFilter(value as WanderlistFilter)}
                 />
             </header>
-            <section className="wanderlist-body" tabIndex={0} aria-label="Destinations" ref={destinationList}>
+            <section className="wanderlist-body" tabIndex={0} aria-label={localize(locale, '目的地', '目的地', 'Destinations', '行き先')} ref={destinationList}>
                 <p className="sr-only" role="status">
-                    {total} destinations shown
+                    {localize(locale, `显示 ${total} 个目的地`, `顯示 ${total} 個目的地`,
+                        `${total} ${total === 1 ? 'destination' : 'destinations'} shown`, `${total} 件の行き先を表示中`)}
                 </p>
                 {visibleGroups.map((group) => (
                     <DestinationGroup
                         key={group.status}
                         status={group.status}
-                        title={group.title}
+                        title={groupLabels[group.status]}
                         entries={group.places}
                     />
                 ))}
                 {total === 0 && (
                     <p className="empty-state">
                         {activeFilter === 'visited'
-                            ? 'Places visited will find a home here.'
-                            : 'More places to dream about, soon.'}
+                            ? localize(locale, '去过的地方会记录在这里。', '去過的地方會記錄在這裡。',
+                                'Places visited will find a home here.', '訪れた場所がここに表示されます。')
+                            : localize(locale, '很快就会有新的目的地。', '很快就會有新的目的地。',
+                                'More places to dream about, soon.', '行きたい場所をもうすぐ追加します。')}
                     </p>
                 )}
             </section>

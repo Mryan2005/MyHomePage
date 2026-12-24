@@ -6,6 +6,8 @@ import {useNavigate} from 'react-router-dom';
 import {useEffect, useState, type CSSProperties, type MouseEvent} from 'react';
 import {fileslist} from '../../data/files';
 import type {FileEntry} from '../../interfaces/File';
+import {useLocale} from '../../i18n';
+import {fileLabels} from './file-labels';
 import {useSite} from '../../services/site-state';
 import './sub-files-list-window.scss';
 
@@ -37,13 +39,13 @@ const formats: Record<string, string> = {
     keynote: 'KEY', ppt: 'PPT', numbers: 'XLS', excel: 'XLS',
 };
 
-function FileIcon({entry, status}: {entry: FileEntry; status: {open?: boolean | null; label: string}}) {
+function FileIcon({entry, status, privateLabel}: {entry: FileEntry; privateLabel: string; status: {open?: boolean | null; label: string}}) {
     return (
         <span className="file-icon" data-type={entry.type} aria-hidden="true">
             {entry.type === 'folder' ? <Icon name="folder" /> : (
                 <span className="paper"><span>{formats[entry.type] || 'FILE'}</span></span>
             )}
-            {entry.isPrivate && <span className="lock-badge" title="私有"><Icon name="lock" /></span>}
+            {entry.isPrivate && <span className="lock-badge" title={privateLabel}><Icon name="lock" /></span>}
             <span className="status-dot" data-open={status.open} title={status.label} />
         </span>
     );
@@ -57,6 +59,8 @@ interface ContextMenu {
 }
 
 export function Files() {
+    const locale = useLocale();
+    const labels = fileLabels(locale);
     const {pingHandler} = useSite();
     const [checks, setChecks] = useState<FileStatus>({});
     const groups = Object.keys(fileslist);
@@ -67,7 +71,7 @@ export function Files() {
     const [sidebar, setSidebar] = useState<boolean>();
     const [minimized, setMinimized] = useState(false);
     const [expanded, setExpanded] = useState(false);
-    const [feedback, setFeedback] = useState('');
+    const [feedback, setFeedback] = useState<'copied' | 'copyFailed'>();
     const [selectedFile, selectFile] = useState<string | null>(null);
     const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
     const [iconSize, setIconSize] = useState(64);
@@ -104,10 +108,10 @@ export function Files() {
     function availability(entry: FileEntry) {
         const key = entry.url.split('#')[0];
         if (entry.isPrivate || !Object.hasOwn(checks, key)) {
-            return {open: entry.canOpen, label: entry.canOpen ? '可以打开' : '不可打开'};
+            return {open: entry.canOpen, label: entry.canOpen ? labels.available : labels.unavailable};
         }
         const open = checks[key];
-        return {open, label: open === null ? '未确认' : open ? '链接可达' : '链接失效'};
+        return {open, label: open === null ? labels.unknown : open ? labels.reachable : labels.broken};
     }
 
     useEffect(() => {
@@ -127,7 +131,7 @@ export function Files() {
 
     useEffect(() => {
         if (!feedback) return;
-        const timeout = setTimeout(() => setFeedback(''), 2400);
+        const timeout = setTimeout(() => setFeedback(undefined), 2400);
         return () => clearTimeout(timeout);
     }, [feedback]);
 
@@ -137,7 +141,7 @@ export function Files() {
         .map(([name, entry]) => ({name, entry, status: availability(entry)}))
         .sort((a, b) => {
             const folderOrder = Number(b.entry.type === 'folder') - Number(a.entry.type === 'folder');
-            return folderOrder || a.name.localeCompare(b.name) * (sortAsc ? 1 : -1);
+            return folderOrder || a.name.localeCompare(b.name, locale) * (sortAsc ? 1 : -1);
         });
 
     function groupDirsOf(group: string) {
@@ -169,15 +173,15 @@ export function Files() {
     async function copy(url: string) {
         try {
             await navigator.clipboard.writeText(url);
-            setFeedback('链接已复制');
+            setFeedback('copied');
         } catch {
-            setFeedback('无法写入剪贴板');
+            setFeedback('copyFailed');
         }
     }
 
     function share() {
         if (!navigator.share) return copy(window.location.href);
-        navigator.share?.({title: 'Mryan2005 的共享文件', url: window.location.href}).catch(() => undefined);
+        navigator.share?.({title: labels.shareTitle, url: window.location.href}).catch(() => undefined);
     }
 
     function openFile(entry: FileEntry) {
@@ -226,14 +230,14 @@ export function Files() {
 
     return (
         <div className="files-window" data-expanded={expanded} data-sidebar={sidebar}>
-            <h1 className="sr-only">Mryan2005 的共享文件与学习资料</h1>
+            <h1 className="sr-only">{labels.heading}</h1>
             <noscript className="public-files">
                 {Object.entries(fileslist).map(([group, dirs]) =>
                     Object.entries(dirs).map(([dir, entries]) => {
                         const links = Object.entries(entries).filter(([, file]) => !file.isPrivate && file.url);
                         return links.length ? (
                             <section key={group + '/' + dir}>
-                                <h2>{group} · {dir}</h2>
+                                <h2>{labels.directory(group)} · {labels.directory(dir)}</h2>
                                 <ul>
                                     {links.map(([name, file]) => <li key={name}><a href={file.url}>{name}</a></li>)}
                                 </ul>
@@ -244,60 +248,60 @@ export function Files() {
             </noscript>
             {minimized && (
                 <GlassButton className="restore-finder" onClick={() => setMinimized(false)}>
-                    <Icon name="folder" /> 恢复访达 · {selectedDir}
+                    <Icon name="folder" /> {labels.restore} · {labels.directory(selectedDir)}
                 </GlassButton>
             )}
-            <GlassPanel aria-label="共享文件" className="issue-window finder-window" hidden={minimized}>
+            <GlassPanel aria-label={labels.shared} className="issue-window finder-window" hidden={minimized}>
                 <div className="window-actions">
                     <div className="traffic-lights">
-                        <button aria-label="关闭并返回主页" title="关闭并返回主页" onClick={() => navigate('/home')}>×</button>
-                        <button aria-label="最小化" title="最小化" onClick={() => setMinimized(true)}>−</button>
-                        <button aria-label="缩放" title="缩放" aria-pressed={expanded} onClick={() => setExpanded(!expanded)}>↗</button>
+                        <button aria-label={labels.close} title={labels.close} onClick={() => navigate('/home')}>×</button>
+                        <button aria-label={labels.minimize} title={labels.minimize} onClick={() => setMinimized(true)}>−</button>
+                        <button aria-label={labels.zoom} title={labels.zoom} aria-pressed={expanded} onClick={() => setExpanded(!expanded)}>↗</button>
                     </div>
-                    <button className="sidebar-toggle" title="切换侧边栏" aria-label="切换侧边栏" aria-controls="finder-folders"
+                    <button className="sidebar-toggle" title={labels.toggleSidebar} aria-label={labels.toggleSidebar} aria-controls="finder-folders"
                         onClick={() => setSidebar(!(sidebar ?? (window.innerWidth > 760)))}>
                         <Icon name="sidebar" />
                     </button>
                 </div>
-                <aside aria-label="文件目录" className="finder-sidebar" id="finder-folders">
+                <aside aria-label={labels.folders} className="finder-sidebar" id="finder-folders">
                     <GlassSurface />
                     <div className="folder-scroll">
                         {groups.map(group => (
                             <section key={group} className="sidebar-group">
-                                <h2>{group}</h2>
+                                <h2>{labels.directory(group)}</h2>
                                 {groupDirsOf(group).map(dir => (
                                     <button key={dir} className="sidebar-item" aria-pressed={selectedGroup === group && selectedDir === dir}
                                         onClick={() => selectDir(group, dir)}>
-                                        <Icon name="folder" /> <span>{dir}</span>
+                                        <Icon name="folder" /> <span>{labels.directory(dir)}</span>
                                     </button>
                                 ))}
                             </section>
                         ))}
                     </div>
                 </aside>
-                <button className="sidebar-dismiss" aria-label="收起侧边栏" onClick={() => setSidebar(false)} />
+                <button className="sidebar-dismiss" aria-label={labels.hideSidebar} onClick={() => setSidebar(false)} />
                 <header className="finder-titlebar">
                     <div className="tool-group">
                         <GlassSurface variant="trim" />
-                        <button title="后退" disabled={!cursor} onClick={() => visit(cursor - 1)}><Icon name="back" /></button>
-                        <button title="前进" disabled={cursor === history.length - 1} onClick={() => visit(cursor + 1)}><Icon name="forward" /></button>
+                        <button title={labels.back} disabled={!cursor} onClick={() => visit(cursor - 1)}><Icon name="back" /></button>
+                        <button title={labels.forward} disabled={cursor === history.length - 1} onClick={() => visit(cursor + 1)}><Icon name="forward" /></button>
                     </div>
-                    <h2 title={selectedDir}>{selectedDir || '共享文件'}</h2>
+                    <h2 title={labels.directory(selectedDir)}>{labels.directory(selectedDir) || labels.shared}</h2>
                     <div className="tool-group">
                         <GlassSurface variant="trim" />
-                        <button title="视图切换" aria-label={viewMode === 'grid' ? '切换到列表' : '切换到图标'} onClick={toggleView}>
+                        <button title={labels.view} aria-label={viewMode === 'grid' ? labels.list : labels.grid} onClick={toggleView}>
                             <Icon name={viewMode === 'grid' ? 'list' : 'grid'} />
                         </button>
-                        <button title="排序" aria-label={sortAsc ? '按名称降序' : '按名称升序'} onClick={toggleSort}>
+                        <button title={labels.sort} aria-label={sortAsc ? labels.descending : labels.ascending} onClick={toggleSort}>
                             <Icon name={sortAsc ? 'ascending' : 'descending'} />
                         </button>
                     </div>
-                    <div role="group" aria-label="文件操作" className="tool-group">
+                    <div role="group" aria-label={labels.actions} className="tool-group">
                         <GlassSurface variant="trim" />
-                        <button title="分享" onClick={share}><Icon name="share" /></button>
+                        <button title={labels.share} onClick={share}><Icon name="share" /></button>
                         <button
                             className="tool-btn"
-                            title="更多操作"
+                            title={labels.more}
                             disabled={!selectedEntry}
                             aria-expanded={Boolean(contextMenu && contextMenu.trigger.classList.contains('tool-btn'))}
                             aria-controls={contextMenu ? 'file-actions' : undefined}
@@ -318,17 +322,17 @@ export function Files() {
                     </div>
                     <GlassSearch value={searchText} onChange={text => { setSearchText(text); selectFile(null); }} />
                 </header>
-                <section aria-label="目录内容" className="finder-content" key={cursor}
+                <section aria-label={labels.contents} className="finder-content" key={cursor}
                     onClick={event => { if (!(event.target as Element).closest('button')) selectFile(null); }}>
                     {viewMode === 'list' && (
                         <div className="list-header">
-                            <span>名称</span><span>创建日期</span><span>状态</span>
+                            <span>{labels.name}</span><span>{labels.created}</span><span>{labels.status}</span>
                         </div>
                     )}
                     <div style={{'--icon-size': iconSize + 'px'} as CSSProperties} className={viewMode === 'grid' ? 'finder-grid' : 'finder-list'}>
                         {currentFiles.map(({name, entry, status}) => (
                             <button key={name} className={viewMode === 'grid' ? 'file-item' : 'list-row'}
-                                title={name + ' · 创建于 ' + entry.create_date}
+                                title={`${name} · ${labels.createdOn} ${entry.create_date}`}
                                 aria-pressed={selectedFile === name}
                                 onClick={event => {
                                     selectFile(name);
@@ -343,21 +347,21 @@ export function Files() {
                                 onDoubleClick={() => openFile(entry)}
                                 onContextMenu={event => openContextMenu(event, name, entry)}>
                                 <span className="file-cell">
-                                    <FileIcon entry={entry} status={status} />
+                                    <FileIcon entry={entry} status={status} privateLabel={labels.private} />
                                     <span className="file-name">{name}</span>
                                 </span>
                                 {viewMode === 'list' && <>
                                     <span>{entry.create_date}</span>
-                                    <span>{status.label}{entry.isPrivate && ' · 私有'}</span>
+                                    <span>{status.label}{entry.isPrivate && ` · ${labels.private}`}</span>
                                 </>}
                             </button>
                         ))}
                     </div>
-                    {!currentFiles.length && <div className="finder-empty">没有匹配的项目</div>}
+                    {!currentFiles.length && <div className="finder-empty">{labels.empty}</div>}
                 </section>
                 <footer role="status" className="finder-statusbar">
-                    <span>{feedback || (selectedEntry ? '已选择 1 个项目，共 ' : '') + currentFiles.length + ' 个项目'}</span>
-                    <input type="range" aria-label="图标大小" min="48" max="96" step="4" value={iconSize}
+                    <span>{feedback ? labels[feedback] : labels.count(currentFiles.length, Boolean(selectedEntry))}</span>
+                    <input type="range" aria-label={labels.iconSize} min="48" max="96" step="4" value={iconSize}
                         hidden={viewMode !== 'grid'} onChange={event => setIconSize(event.currentTarget.valueAsNumber)} />
                 </footer>
                 {menu ? (
@@ -365,7 +369,7 @@ export function Files() {
                         hidden={!contextMenu}
                         id="file-actions"
                         className="context-menu"
-                        aria-label="文件菜单"
+                        aria-label={labels.menu}
                         style={{left: menu.x, top: menu.y}}
                         onKeyDown={(event) => {
                             if (event.key !== 'Escape') return;
@@ -375,13 +379,13 @@ export function Files() {
                         }}
                     >
                         <GlassButton lens={false} className="context-menu-item" autoFocus onClick={menuOpen}>
-                            <Icon name="open" /> 打开
+                            <Icon name="open" /> {labels.open}
                         </GlassButton>
                         <GlassButton lens={false} className="context-menu-item" onClick={menuOpenNewTab}>
-                            <Icon name="newTab" /> 在新标签页中打开
+                            <Icon name="newTab" /> {labels.newTab}
                         </GlassButton>
                         <GlassButton lens={false} className="context-menu-item" onClick={menuCopyLink}>
-                            <Icon name="copy" /> 复制链接
+                            <Icon name="copy" /> {labels.copy}
                         </GlassButton>
                         <div className="context-menu-separator" />
                         <div className="context-menu-item disabled">

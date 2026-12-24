@@ -33,7 +33,7 @@
         border: 1px solid #ffffffa8;
         // Finder is the opaque backing plane for its floating controls.
         background: #fcfcfe;
-        box-shadow: 0 22px 65px #111c3b40, 0 3px 10px #111c3b23, inset 0 1px 0 #fff9;
+        box-shadow: var(--liquid-shadow-soft);
         font: 13px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", system-ui, sans-serif;
         user-select: none;
         > .glass-surface { --rim-width: 4px; --glass-depth: 8px; }
@@ -110,12 +110,12 @@
         .sidebar-group + .sidebar-group { margin-top: 20px; }
         .sidebar-item {
             width: 100%;
-            height: 32px;
+            min-height: 32px;
             display: flex;
             align-items: center;
             text-align: left;
             gap: 8px;
-            padding: 0 11px;
+            padding: 4px 11px;
             border-radius: 16px;
             font-size: 13.5px;
             svg { color: #0075ed; }
@@ -282,7 +282,7 @@
         width: 100%;
         text-align: left;
         padding: 0 12px;
-        height: 32px;
+        min-height: 32px;
         gap: 8px;
     }
     .list-header {

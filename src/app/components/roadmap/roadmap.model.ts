@@ -1,4 +1,4 @@
-import {RoadmapChoice, RoadmapData, RoadmapStage, RoadmapTask} from '../../data/roadmap';
+import type {RoadmapChoice, RoadmapData, RoadmapStage, RoadmapTask} from '../../data/roadmap';
 
 export interface RoadmapDisplayTask {
     title: string;
@@ -13,7 +13,7 @@ export interface RoadmapDisplayStage {
     description: string;
     tasks: RoadmapDisplayTask[];
     state: RoadmapStage['state'];
-    choices: (RoadmapChoice & {label: string})[];
+    choices: (RoadmapChoice & {status: 'selected' | 'skipped' | 'preferred' | 'alternative'})[];
 }
 
 function normalizeTask(task: RoadmapTask): RoadmapDisplayTask {
@@ -42,16 +42,16 @@ export function buildRoadmap(data: RoadmapData): RoadmapDisplayStage[] {
                 title: /^\d+$/.test(month) ? `${month} 月` : month,
                 items: tasks as readonly RoadmapTask[]
             })));
-    return stages.map(stage => ({
+    return stages.map<RoadmapDisplayStage>(stage => ({
         title: stage.title.trim(),
         period: stage.period?.trim() ?? '',
         description: stage.description?.trim() ?? '',
         state: stage.state,
         choices: (stage.choices ?? []).filter(choice => choice.title.trim()).map(choice => ({
             ...choice,
-            label: choice.id === stage.selectedChoice ? '已作选择' :
-                stage.selectedChoice ? '未选走向' :
-                choice.id === stage.preferredChoice ? '暂定选择' : '备选方向'
+            status: choice.id === stage.selectedChoice ? 'selected' :
+                stage.selectedChoice ? 'skipped' :
+                choice.id === stage.preferredChoice ? 'preferred' : 'alternative'
         })),
         tasks: (stage.items ?? []).map(normalizeTask).filter(task => task.title.length > 0)
     })).filter(stage => stage.title.length > 0 && (stage.description.length > 0 || stage.tasks.length > 0 || stage.choices.length > 0));

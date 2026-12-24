@@ -1,3 +1,4 @@
+import {useLocale} from './i18n';
 import {ReadingGlass} from './components/controls/reading-glass';
 import {lazy, Suspense, useEffect} from 'react';
 import {Navigate, Route, Routes, useLocation} from 'react-router-dom';
@@ -30,6 +31,8 @@ function PhotoOverlay() {
 }
 
 export function App({hostname, renderedHost}: {hostname: string; renderedHost?: string}) {
+    const locale = useLocale();
+    useEffect(() => { document.documentElement.lang = locale; }, [locale]);
     const page = findPage(useLocation().pathname);
     return (
         <SiteProvider>

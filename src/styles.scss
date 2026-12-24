@@ -7,13 +7,13 @@
     --liquid-muted: rgba(35, 54, 82, .68);
     --liquid-blue: #0a84ff;
     --liquid-cyan: #5ac8fa;
-    --liquid-glass: rgba(255, 255, 255, .26);
-    --liquid-glass-strong: rgba(255, 255, 255, .48);
+    --liquid-glass: rgb(245 250 255 / 52%);
+    --liquid-glass-strong: rgb(247 251 255 / 78%);
     --liquid-glass-soft: rgba(255, 255, 255, .14);
-    --liquid-stroke: rgba(255, 255, 255, .12);
+    --liquid-stroke: rgb(255 255 255 / 44%);
     --liquid-stroke-soft: rgba(255, 255, 255, .30);
-    --liquid-shadow: 0 1px 2px rgba(15, 34, 56, .10);
-    --liquid-shadow-soft: 0 12px 32px rgba(18, 35, 64, .14);
+    --liquid-shadow: inset 0 1px 0 #ffffff42, 0 3px 12px #0c203e1c;
+    --liquid-shadow-soft: inset 0 1px 0 #ffffff52, 0 12px 36px #0c203e26, 0 2px 6px #0c203e12;
     --liquid-radius: 28px;
 }
 
@@ -36,6 +36,11 @@ body {
 }
 
 body[data-white-ink] {
+    --liquid-glass: rgb(9 20 40 / 54%);
+    --liquid-glass-strong: rgb(12 24 44 / 80%);
+    --liquid-glass-soft: rgb(255 255 255 / 7%);
+    --liquid-stroke: rgb(255 255 255 / 29%);
+    --liquid-stroke-soft: rgb(255 255 255 / 16%);
     --liquid-ink: white;
     --liquid-muted: white;
 
@@ -108,4 +113,47 @@ a {
 :is(.works-window, .contact-window) .issue-row > .reading-glass-layer {
     corner-shape: inherit;
     overflow: clip;
+}
+
+// Tint the host once. The masked child still handles only the refractive rim.
+#root :is(.profile-layout, .status-window, .issue-window:not(.finder-window),
+          .bar-surface, .footbar, .notification-card, .help-dropdown,
+          .about-modal, .wanderlist-modal, .progress-panel, .roadmap-event-dialog) {
+    background: linear-gradient(145deg, #ffffff12, transparent 46%, #709cde0a),
+                var(--surface-fill, var(--liquid-glass));
+    -webkit-backdrop-filter: blur(12px) saturate(125%);
+    backdrop-filter: blur(12px) saturate(125%);
+}
+
+#root :is(.notification-card, .help-dropdown, .about-modal, .wanderlist-modal,
+          .progress-panel, .roadmap-event-dialog) {
+    --surface-fill: var(--liquid-glass-strong);
+    color: var(--reading-ink, var(--liquid-ink));
+}
+
+#root :is(.glass-panel:not(.profile-layout), .glass-dialog, .help-dropdown) {
+    box-shadow: var(--liquid-shadow-soft);
+}
+
+// Nested elements use a lighter wash with no second blur.
+#root :is(.works-window, .contact-window, .status-window, .wanderlist-modal) {
+    :is(.issue-row, .list-panel, .detail-panel, .destination-card) {
+        border-color: var(--liquid-stroke-soft);
+        background: var(--liquid-glass-soft);
+    }
+
+    :is(.issue-row:hover, .issue-row:focus-within, .destination-card:hover) {
+        background: rgb(255 255 255 / 22%);
+        border-color: var(--liquid-stroke);
+    }
+
+    .issue-row.active {
+        background: rgb(47 149 255 / 20%);
+        border-color: #479fff;
+    }
+}
+
+.topbar .bar-content .nav-drop {
+    background: var(--liquid-glass-soft);
+    box-shadow: var(--liquid-shadow);
 }

@@ -1,3 +1,4 @@
+import {localize, useLocale} from '../../i18n';
 import {useEffect, useRef, useState} from 'react';
 import {useMatch} from 'react-router-dom';
 import {homeNotification} from '../../config/home-notification';
@@ -8,6 +9,7 @@ import './home-notification.scss';
 const {sender, avatar, message} = homeNotification;
 
 export function HomeNotification() {
+    const locale = useLocale();
     const onHome = Boolean(useMatch('/home'));
     // The topbar survives route changes and remounts on a fresh page load.
     const seen = useRef(false);
@@ -62,12 +64,12 @@ export function HomeNotification() {
 
     if (!message.trim()) return null;
     return (
-        <div className="home-notification" ref={container} lang="zh-CN">
+        <div className="home-notification" ref={container} lang={locale}>
             <GlassButton
                 className="notification-trigger"
                 ref={trigger}
-                aria-label="主页消息"
-                title="主页消息"
+                aria-label={localize(locale, '主页消息', '首頁訊息', 'Home notifications', 'ホームのお知らせ')}
+                title={localize(locale, '主页消息', '首頁訊息', 'Home notifications', 'ホームのお知らせ')}
                 aria-expanded={Boolean(mode)}
                 aria-controls="home-message"
                 onClick={() => mode ? dismiss() : show('manual')}
@@ -91,9 +93,9 @@ export function HomeNotification() {
                 </span>
                 <div role="status">
                     <strong>{sender}</strong>
-                    <p>{message}</p>
+                    <p>{homeNotification.localized?.[locale] ?? message}</p>
                 </div>
-                <GlassButton className="notification-close" aria-label="关闭消息" onClick={dismiss}>×</GlassButton>
+                <GlassButton className="notification-close" aria-label={localize(locale, '关闭消息', '關閉訊息', 'Dismiss notification', 'お知らせを閉じる')} onClick={dismiss}>×</GlassButton>
             </GlassPanel>
         </div>
     );
