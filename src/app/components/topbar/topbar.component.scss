@@ -579,6 +579,17 @@
         inset: 0;
         padding: 0;
         margin: auto;
+        --reading-ink: #202530;
+        background-color: rgb(249 250 252 / 92%);
+
+        body[data-white-ink] & {
+            --reading-ink: #f5f6fa;
+            background-color: rgb(27 31 39 / 92%);
+        }
+
+        .glass-surface {
+            opacity: .25;
+        }
 
         &:not([open]) { display: none; }
         &::backdrop { background: rgba(28, 48, 76, .18); }

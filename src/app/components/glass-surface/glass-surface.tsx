@@ -34,7 +34,8 @@ export function GlassSurface({variant = 'clear'}: {variant?: 'clear' | 'lens' | 
             const shortSide = Math.min(width, height);
             const radius = parseFloat(corner) * (corner.endsWith('%') ? shortSide / 100 : 1);
             const rim = Math.min(shortSide / 2, parseFloat(style.getPropertyValue('--rim-width')));
-            const depth = parseFloat(style.getPropertyValue('--glass-depth'));
+            const strength = parseFloat(style.getPropertyValue('--glass-strength') || '1');
+            const depth = parseFloat(style.getPropertyValue('--glass-depth')) * strength;
             const size = [window.devicePixelRatio, width, height, radius, rim, depth, exponent].join('/');
             if (size === lastSize) return;
             lastSize = size;
@@ -58,7 +59,7 @@ export function GlassSurface({variant = 'clear'}: {variant?: 'clear' | 'lens' | 
                     // Scale both optical maps together without invalidating SVG filters.
                     const thickness = 1 / (1 + strain);
                     backdrop?.stretch(1 + strain);
-                    canvas.style.opacity = thickness < 1 ? String(thickness) : '';
+                    canvas.style.opacity = thickness < 1 ? String(thickness * strength) : '';
                 }, !backdrop || local);
             }
         };

@@ -40,6 +40,12 @@
     > svg { position: absolute; inset: 0; }
 }
 
+.glass-surface.glass-clear {
+    --glass-strength: .55;
+
+    > canvas { opacity: var(--glass-strength); }
+}
+
 .reading-glass-layer > .glass-surface {
     --rim-width: 4px;
     --glass-depth: 9px;

@@ -104,7 +104,7 @@ export function ReadingGlass() {
             const block = event.pointerType === 'mouse' && node instanceof Element && node.closest('#root') &&
                 !node.closest('#topbar') ? node.closest<HTMLElement>(blocks) : null;
             // Controls with a permanent optical pass must not get a second rim.
-            if (block?.querySelector(':scope > .glass-surface')) {
+            if (block?.matches('.detail-panel .body-text') || block?.querySelector(':scope > .glass-surface')) {
                 setActive(null);
                 return;
             }
